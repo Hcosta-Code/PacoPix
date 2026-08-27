@@ -6,7 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.resource.transaction.spi.TransactionStatus;
+import com.pacopix.pacopix_app.enums.TransactionStatus;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
