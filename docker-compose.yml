@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: postgres-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: pacopix-db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: pacoquita
+
+    ports:
+      - "5433:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+    networks:
+      - pacopix-network
+
+    healthcheck:
+      test: [ "CMD-SHELL", "pg-isready -U admin -d pacopix-db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  pacopix-network:
+    driver: bridge
