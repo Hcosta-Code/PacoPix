@@ -1,6 +1,7 @@
 package com.pacopix.pacopix_app.service.pix_key;
 
 import org.springframework.stereotype.Service;
+import com.pacopix.pacopix_app.enums.PixKeyType;
 
 @Service
 public class PixKeyService {
