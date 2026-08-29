@@ -12,7 +12,7 @@ O sistema contemplará funcionalidades relacionadas a usuários, contas bancári
 * **Ariel Andrade Lima**
 * **Carlos Rodrigues Nobre**
 * **Pedro Henrique Pinto Vidal**
-* **Suéli Raquel Tavares Silva**
+* **Suéli Raquel Lima**
 
 ## Objetivo
 
