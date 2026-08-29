@@ -4,5 +4,7 @@ public enum PixKeyType {
     CPF,
     EMAIL,
     PHONE,
+    CNPJ,
+    INVALID,
     RANDOM
 }
