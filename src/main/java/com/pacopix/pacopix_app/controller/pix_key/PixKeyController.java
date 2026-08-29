@@ -1,9 +1,11 @@
 package com.pacopix.pacopix_app.controller.pix_key;
 import com.pacopix.pacopix_app.dto.pix_key.PixKeyValidationResponse;
 import com.pacopix.pacopix_app.service.pix_key.PixKeyService;
-import com.pacopix.pacopix_app.service.user.UserService;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 
 import com.pacopix.pacopix_app.dto.pix_key.PixKeyValidationRequest;
