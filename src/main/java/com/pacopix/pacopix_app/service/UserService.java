@@ -1,6 +1,7 @@
 package com.pacopix.pacopix_app.service;
 
 import com.pacopix.pacopix_app.dto.user.CreateUserRequest;
+import com.pacopix.pacopix_app.dto.user.UpdateUserRequest;
 import com.pacopix.pacopix_app.dto.user.UserResponse;
 import com.pacopix.pacopix_app.entity.User;
 import com.pacopix.pacopix_app.repository.UserRepository;
@@ -41,5 +42,26 @@ public class UserService {
             throw new RuntimeException("Usuário não encontrado.");
         }
         userRepository.deleteById(id);
+    }
+
+    public UserResponse updateUser(Long id, UpdateUserRequest request) {
+
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+
+        if(userRepository.findByEmail(request.email())
+                .filter(existingUser -> !existingUser.getId().equals(id))
+                .isPresent()) {
+            throw new IllegalArgumentException("Email já existe");
+        }
+
+        user.setName(request.name());
+        user.setEmail(request.email());
+        user.setPasswordHash(passwordEncoder.encode(request.password()));
+
+        User updatedUser = userRepository.save(user);
+
+        return UserResponse.fromEntity(updatedUser);
+
     }
 }

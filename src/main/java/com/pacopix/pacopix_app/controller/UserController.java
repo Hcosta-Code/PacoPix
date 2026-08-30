@@ -1,6 +1,7 @@
 package com.pacopix.pacopix_app.controller;
 
 import com.pacopix.pacopix_app.dto.user.CreateUserRequest;
+import com.pacopix.pacopix_app.dto.user.UpdateUserRequest;
 import com.pacopix.pacopix_app.dto.user.UserResponse;
 import com.pacopix.pacopix_app.service.UserService;
 import org.springframework.http.HttpStatus;
@@ -31,5 +32,11 @@ private final UserService userService;
         userService.dellUser(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PutMapping("/{id}")
+    public UserResponse updateUser(@PathVariable Long id, @RequestBody UpdateUserRequest request){
+        return userService.updateUser(id, request);
+    }
+
 
 }
