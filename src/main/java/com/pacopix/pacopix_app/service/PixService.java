@@ -2,11 +2,17 @@ package com.pacopix.pacopix_app.service;
 
 import com.pacopix.pacopix_app.entity.Account;
 import com.pacopix.pacopix_app.entity.PixKey;
+import com.pacopix.pacopix_app.entity.PixTransaction;
 import com.pacopix.pacopix_app.enums.PixKeyType;
+import com.pacopix.pacopix_app.enums.TransactionStatus;
 import com.pacopix.pacopix_app.repository.AccountRepository;
 import com.pacopix.pacopix_app.repository.PixKeyRepository;
+import com.pacopix.pacopix_app.repository.PixTransactionRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -14,10 +20,12 @@ import java.util.UUID;
 public class PixService {
     private final AccountRepository accountRepository;
     private final PixKeyRepository pixKeyRepository;
+    private final PixTransactionRepository pixTransactionRepository;
 
-    public PixService(AccountRepository accountRepository, PixKeyRepository pixKeyRepository) {
+    public PixService(AccountRepository accountRepository, PixKeyRepository pixKeyRepository, PixTransactionRepository pixTransactionRepository) {
         this.accountRepository = accountRepository;
         this.pixKeyRepository = pixKeyRepository;
+        this.pixTransactionRepository = pixTransactionRepository;
     }
 
     public PixKey generateRandomKey(Long accountId){
@@ -39,5 +47,33 @@ public class PixService {
 
         return pixKeyRepository.save(pixKey);
 
+    }
+
+    @Transactional
+    public PixTransaction transferPix(Long sourceAccountId, String destinationKey, BigDecimal amount){
+        Account sourceAccount = accountRepository.findById(sourceAccountId).orElseThrow(()-> new RuntimeException("conta não encotrada"));
+        PixKey pixKey = pixKeyRepository.findByKey(destinationKey).orElseThrow(()->new RuntimeException("chave pix não cadastrada"));
+
+        if(amount.compareTo(BigDecimal.ZERO) <= 0){
+            throw new RuntimeException("O valor deve ser maio que zero");
+        }
+
+        if(sourceAccount.getBalance().compareTo(amount) < 0){
+            throw new RuntimeException("Saldo insuficiente");
+        }
+
+        Account destinationAccount = pixKey.getAccount();
+
+        sourceAccount.setBalance(sourceAccount.getBalance().subtract(amount));
+        destinationAccount.setBalance(destinationAccount.getBalance().add(amount));
+
+        PixTransaction transaction = new PixTransaction();
+        transaction.setAmount(amount);
+        transaction.setDestinationAccount(destinationAccount);
+        transaction.setSourceAccount(sourceAccount);
+        transaction.setCreatedAt(LocalDateTime.now());
+        transaction.setStatus(TransactionStatus.COMPLETED);
+
+        return pixTransactionRepository.save(transaction);
     }
 }
