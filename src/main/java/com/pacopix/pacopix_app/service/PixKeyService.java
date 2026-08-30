@@ -3,8 +3,46 @@ package com.pacopix.pacopix_app.service;
 import com.pacopix.pacopix_app.enums.PixKeyType;
 import org.springframework.stereotype.Service;
 
+import com.pacopix.pacopix_app.entity.Account;
+import com.pacopix.pacopix_app.entity.PixKey;
+import com.pacopix.pacopix_app.repository.AccountRepository;
+import com.pacopix.pacopix_app.repository.PixKeyRepository;
+
 @Service
 public class PixKeyService {
+
+    private final PixKeyRepository pixKeyRepository;
+    private final AccountRepository accountRepository;
+
+    public PixKeyService(PixKeyRepository pixKeyRepository, AccountRepository accountRepository) {
+        this.pixKeyRepository = pixKeyRepository;
+        this.accountRepository = accountRepository;
+    }
+
+
+    public PixKey associarChave(String chave, Long contaId) {
+
+        if (!validarChave(chave)) {
+            throw new RuntimeException("Chave PIX inválida.");
+        }
+
+        if (pixKeyRepository.findByKey(chave).isPresent()) {
+            throw new RuntimeException("Chave PIX já cadastrada.");
+        }
+
+        Account conta = accountRepository.findById(contaId)
+                .orElseThrow(() -> new RuntimeException("Conta bancária não encontrada."));
+
+        PixKeyType tipo = identificarTipo(chave);
+
+        PixKey pixKey = new PixKey();
+        pixKey.setKey(chave);
+        pixKey.setType(tipo);
+        pixKey.setAccount(conta);
+
+        return pixKeyRepository.save(pixKey);
+    }
+
     public boolean validarChave(String chave) {
 
         PixKeyType tipo = identificarTipo(chave);
