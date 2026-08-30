@@ -11,8 +11,6 @@ import lombok.Getter;
 @Table(name = "users")
 @Getter
 @Setter
-@NoArgsConstructor
-@AllArgsConstructor
 public class User {
 
     @Id
@@ -31,4 +29,14 @@ public class User {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    public User(String name, String email, String cpf, String passwordHash) {
+        this.name = name;
+        this.email = email;
+        this.cpf = cpf;
+        this.passwordHash = passwordHash;
+    }
+
+    public User() {
+
+    }
 }
