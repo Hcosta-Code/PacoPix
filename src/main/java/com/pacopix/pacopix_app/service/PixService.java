@@ -64,6 +64,10 @@ public class PixService {
 
         Account destinationAccount = pixKey.getAccount();
 
+        if(sourceAccount.getId().equals(destinationAccount.getId())){
+            throw new RuntimeException("Não é possível enviar Pix para própria conta");
+        }
+
         sourceAccount.setBalance(sourceAccount.getBalance().subtract(amount));
         destinationAccount.setBalance(destinationAccount.getBalance().add(amount));
 
@@ -76,4 +80,7 @@ public class PixService {
 
         return pixTransactionRepository.save(transaction);
     }
+
+    //@Transactional
+    //public PixTransaction receivePix(Long sourceAccountId,String destinationKey,BigDecimal amount)
 }

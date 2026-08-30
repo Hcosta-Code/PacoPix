@@ -21,6 +21,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/users").permitAll()
                         .requestMatchers(HttpMethod.POST,"/pix/keys/random/**").permitAll()
+                        .requestMatchers(HttpMethod.POST,"/pix/transfer").permitAll()
                         .anyRequest().authenticated()
                 );
 
