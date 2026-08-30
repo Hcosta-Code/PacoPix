@@ -21,11 +21,14 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/login", "/register").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/users").permitAll()
+                        
 
                         .requestMatchers("/dashboard").authenticated()
                         .requestMatchers("/profile/**").authenticated()
-
+                        
+                        .requestMatchers(HttpMethod.POST, "/users").permitAll()
+                        .requestMatchers(HttpMethod.POST,"/pix/keys/random/**").permitAll()
+                        .requestMatchers(HttpMethod.POST,"/pix/transfer").permitAll()
                         .anyRequest().authenticated()
                 )
 

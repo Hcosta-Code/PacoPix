@@ -18,8 +18,8 @@ public class PixKeyController {
 
     @PostMapping("/validate")
     public PixKeyValidationResponse validarChave(@RequestBody PixKeyValidationRequest request) {
-        boolean resultado = pixKeyService.validarChave(request.getChave());
+        boolean result = pixKeyService.validationKey(request.getKey());
 
-        return new PixKeyValidationResponse(resultado);
+        return new PixKeyValidationResponse(result);
     }
 }
