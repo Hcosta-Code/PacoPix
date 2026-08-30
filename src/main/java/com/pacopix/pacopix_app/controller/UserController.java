@@ -4,6 +4,7 @@ import com.pacopix.pacopix_app.dto.user.CreateUserRequest;
 import com.pacopix.pacopix_app.dto.user.UserResponse;
 import com.pacopix.pacopix_app.service.UserService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -23,6 +24,12 @@ private final UserService userService;
     ) {
 
         return userService.createUser(request);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> dellUser(@PathVariable Long id) {
+        userService.dellUser(id);
+        return ResponseEntity.noContent().build();
     }
 
 }

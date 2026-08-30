@@ -35,4 +35,11 @@ public class UserService {
         return UserResponse.fromEntity(savedUser);
 
     }
+
+    public void dellUser(Long id) {
+        if (!userRepository.existsById(id)) {
+            throw new RuntimeException("Usuário não encontrado.");
+        }
+        userRepository.deleteById(id);
+    }
 }
