@@ -9,6 +9,6 @@ import lombok.Setter;
 public class PixKeyValidationRequest {
     
     @NotBlank
-    private String chave;
+    private String key;
 
 }

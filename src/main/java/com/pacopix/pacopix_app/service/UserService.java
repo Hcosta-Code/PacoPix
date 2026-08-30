@@ -64,4 +64,13 @@ public class UserService {
         return UserResponse.fromEntity(updatedUser);
 
     }
+
+    public UserResponse findByEmail(String email) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new RuntimeException("Usuário não encontrado."));
+
+        return UserResponse.fromEntity(user);
+    }
 }
