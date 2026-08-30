@@ -1,5 +1,6 @@
 package com.pacopix.pacopix_app.service.pix_key;
 
+import com.pacopix.pacopix_app.service.PixKeyService;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -12,7 +13,7 @@ class PixKeyServiceTest {
 
         PixKeyService service = new PixKeyService();
 
-        boolean resultado = service.validarChave("529.982.247-25");
+        boolean resultado = service.validationKey("529.982.247-25");
 
         assertTrue(resultado);
     }
@@ -22,7 +23,7 @@ class PixKeyServiceTest {
 
         PixKeyService service = new PixKeyService();
 
-        boolean resultado = service.validarChave("529.982.247-26");
+        boolean resultado = service.validationKey("529.982.247-26");
 
         assertFalse(resultado);
     }
@@ -32,7 +33,7 @@ class PixKeyServiceTest {
 
         PixKeyService service = new PixKeyService();
 
-        boolean resultado = service.validarChave("111.111.111-11");
+        boolean resultado = service.validationKey("111.111.111-11");
 
         assertFalse(resultado);
     }
@@ -42,7 +43,7 @@ class PixKeyServiceTest {
 
         PixKeyService service = new PixKeyService();
 
-        boolean resultado = service.validarChave("11.222.333/0001-81");
+        boolean resultado = service.validationKey("11.222.333/0001-81");
 
         assertTrue(resultado);
     }
@@ -52,7 +53,7 @@ class PixKeyServiceTest {
 
         PixKeyService service = new PixKeyService();
 
-        boolean resultado = service.validarChave("11.222.333/0001-82");
+        boolean resultado = service.validationKey("11.222.333/0001-82");
 
         assertFalse(resultado);
     }
@@ -62,7 +63,7 @@ class PixKeyServiceTest {
 
         PixKeyService service = new PixKeyService();
 
-        boolean resultado = service.validarChave("11.111.111/1111-11");
+        boolean resultado = service.validationKey("11.111.111/1111-11");
 
         assertFalse(resultado);
     }
@@ -72,7 +73,7 @@ class PixKeyServiceTest {
 
         PixKeyService service = new PixKeyService();
 
-        boolean resultado = service.validarChave("sueli@gmail.com");
+        boolean resultado = service.validationKey("sueli@gmail.com");
 
         assertTrue(resultado);
     }
@@ -82,7 +83,7 @@ class PixKeyServiceTest {
 
         PixKeyService service = new PixKeyService();
 
-        boolean resultado = service.validarChave("sueli@");
+        boolean resultado = service.validationKey("sueli@");
 
         assertFalse(resultado);
     }
@@ -92,7 +93,7 @@ class PixKeyServiceTest {
 
         PixKeyService service = new PixKeyService();
 
-        boolean resultado = service.validarChave("sueli.gmail.com");
+        boolean resultado = service.validationKey("sueli.gmail.com");
 
         assertFalse(resultado);
     }
@@ -102,7 +103,7 @@ class PixKeyServiceTest {
 
         PixKeyService service = new PixKeyService();
 
-        boolean resultado = service.validarChave("(88) 99999-9999");
+        boolean resultado = service.validationKey("(88) 99999-9999");
 
         assertTrue(resultado);
     }
@@ -112,7 +113,7 @@ class PixKeyServiceTest {
 
         PixKeyService service = new PixKeyService();
 
-        boolean resultado = service.validarChave("(88) 89999-9999");
+        boolean resultado = service.validationKey("(88) 89999-9999");
 
         assertFalse(resultado);
     }
@@ -122,7 +123,7 @@ class PixKeyServiceTest {
 
         PixKeyService service = new PixKeyService();
 
-        boolean resultado = service.validarChave("(11) 11111-1111");
+        boolean resultado = service.validationKey("(11) 11111-1111");
 
         assertFalse(resultado);
     }

@@ -1,6 +1,6 @@
-package com.pacopix.pacopix_app.controller.pix_key;
+package com.pacopix.pacopix_app.controller;
 import com.pacopix.pacopix_app.dto.pix_key.PixKeyValidationResponse;
-import com.pacopix.pacopix_app.service.pix_key.PixKeyService;
+import com.pacopix.pacopix_app.service.PixKeyService;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
@@ -18,8 +18,8 @@ public class PixKeyController {
 
     @PostMapping("/validate")
     public PixKeyValidationResponse validarChave(@RequestBody PixKeyValidationRequest request) {
-        boolean resultado = pixKeyService.validarChave(request.getChave());
+        boolean result = pixKeyService.validationKey(request.getChave());
 
-        return new PixKeyValidationResponse(resultado);
+        return new PixKeyValidationResponse(result);
     }
 }

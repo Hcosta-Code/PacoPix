@@ -23,7 +23,7 @@ public class PixService {
     public PixKey generateRandomKey(Long accountId){
         Account account = accountRepository.findById(accountId).orElseThrow(() -> new RuntimeException("conta não encotrada"));
 
-        Optional<PixKey> existingKey = pixKeyRepository.FindByAccountIdAndType(accountId,PixKeyType.RANDOM);
+        Optional<PixKey> existingKey = pixKeyRepository.findByAccountIdAndType(accountId,PixKeyType.RANDOM);
 
         if(existingKey.isPresent()){
             throw new RuntimeException("A conta já possui uma chave PIX aleatória");
