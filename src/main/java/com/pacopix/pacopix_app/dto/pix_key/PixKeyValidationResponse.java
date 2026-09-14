@@ -6,5 +6,5 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class PixKeyValidationResponse {
-    private boolean valida;
+    private boolean valid;
 }
