@@ -1,5 +1,6 @@
 package com.pacopix.pacopix_app.entity;
 
+import com.pacopix.pacopix_app.enums.AccountStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -13,12 +14,15 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 public class Account {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private AccountStatus status = AccountStatus.ACTIVE;
 
     @Column(name = "account_number", nullable = false, unique = true)
     private String accountNumber;
@@ -29,4 +33,13 @@ public class Account {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    @Column(name = "transaction_pin_hash", nullable = false, length = 255)
+    private String transactionPinHash;
+
+    public Account(String accountNumber, User user, String transactionPinHash) {
+        this.accountNumber = accountNumber;
+        this.user = user;
+        this.transactionPinHash = transactionPinHash;
+    }
 }
