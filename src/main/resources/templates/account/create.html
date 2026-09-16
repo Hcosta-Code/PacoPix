@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Criar Conta - PaçoPix</title>
+</head>
+
+<body>
+
+<h1>Criar Conta</h1>
+
+<form th:action="@{/create-account}" method="post">
+
+    <div>
+        <label for="pin">PIN:</label>
+        <input
+                type="password"
+                id="pin"
+                name="pin"
+                required>
+    </div>
+
+    <div>
+        <label for="pinConfirm">Confirmar PIN:</label>
+        <input
+                type="password"
+                id="pinConfirm"
+                name="pinConfirm"
+                required>
+    </div>
+
+    <button type="submit">Criar conta</button>
+
+</form>
+
+<a href="/dashboard">Voltar</a>
+
+</body>
+</html>

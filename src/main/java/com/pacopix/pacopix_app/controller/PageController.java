@@ -59,5 +59,7 @@ public class PageController {
         return "dashboard";
     }
 
+    @GetMapping("/create-account")
+    public String create_account() { return "account/create"; }
 
 }

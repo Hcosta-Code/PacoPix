@@ -1,19 +1,61 @@
 package com.pacopix.pacopix_app.service;
 
+import com.pacopix.pacopix_app.dto.account.CreateAccountRequest;
 import com.pacopix.pacopix_app.entity.Account;
+import com.pacopix.pacopix_app.entity.User;
 import com.pacopix.pacopix_app.repository.AccountRepository;
+import com.pacopix.pacopix_app.repository.UserRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.concurrent.ThreadLocalRandom;
+
 @Service
-public class AccountService {
+public class AccountService{
 
     private final AccountRepository accountRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public AccountService(AccountRepository accountRepository) {
+    public AccountService(AccountRepository accountRepository, UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.accountRepository = accountRepository;
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
-    public Account createAccount(Account account) {
+    public Account createAccount(CreateAccountRequest request) {
+        if (!request.pin().equals(request.pinConfirm())) {
+            throw new IllegalArgumentException("Senhas não são iguais");
+        }
+
+        Authentication authentication = SecurityContextHolder
+                .getContext()
+                .getAuthentication();
+
+        String email = authentication.getName();
+
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
+
+        String pinHash = passwordEncoder.encode(request.pin());
+        String accountNumber;
+
+        do {
+            accountNumber = String.format(
+                    "%08d",
+                    ThreadLocalRandom.current().nextInt(0, 100_000_000)
+            );
+        } while (accountRepository.existsByAccountNumber(accountNumber));
+
+        Account account = new Account(
+                accountNumber,
+                user,
+                pinHash
+        );
+
         return accountRepository.save(account);
     }
 
