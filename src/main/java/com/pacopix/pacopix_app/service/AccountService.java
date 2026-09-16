@@ -26,7 +26,7 @@ public class AccountService{
     }
 
     public Account createAccount(CreateAccountRequest request) {
-        if (request.pin() != request.pinConfirm()){
+        if (!request.pin().equals(request.pinConfirm())) {
             throw new IllegalArgumentException("Senhas não são iguais");
         }
 
