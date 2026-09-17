@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <title>Dashboard - PacoPix</title>
@@ -7,12 +8,72 @@
 
 <body>
 
-<h1>Dashboard</h1>
+<div th:if="${not #lists.isEmpty(accounts)}">
 
-<p>Você está autenticado.</p>
+    <h2>Minha Conta</h2>
+
+    <form method="get" action="/dashboard">
+
+        <label for="account">Conta:</label>
+
+        <select id="account" name="accountId" onchange="this.form.submit()">
+
+            <option
+                    th:each="account : ${accounts}"
+                    th:value="${account.id}"
+                    th:text="${account.accountNumber}"
+                    th:selected="${account.id == selectedAccount.id}">
+            </option>
+
+        </select>
+
+    </form>
+
+    <div th:if="${selectedAccount != null}">
+
+        <h2>Informações da conta</h2>
+
+        <p>
+            Número da conta:
+            <span th:text="${selectedAccount.accountNumber}"></span>
+        </p>
+
+        <p>
+            Saldo:
+            R$
+            <span th:text="${selectedAccount.balance}"></span>
+        </p>
+
+        <p>
+            Status:
+            <span th:text="${selectedAccount.status}"></span>
+        </p>
+
+        <a th:href="@{/accounts/{id}/edit(id=${selectedAccount.id})}">
+            Editar conta
+        </a>
+
+    </div>
+
+</div>
+
+<div th:if="${#lists.isEmpty(accounts)}">
+
+    <h2>Minha Conta</h2>
+
+    <p>Você ainda não possui uma conta bancária.</p>
+
+    <a href="/create-account">Criar Conta Bancária</a>
+
+</div>
+
+<br>
 
 <a href="/create-account">Criar Conta Bancária</a>
+
 <a href="/profile/edit">Editar perfil</a>
+
+<a href="/accounts">Ver contas</a>
 
 <form method="post" action="/logout">
     <button type="submit">Sair</button>
