@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Minhas Contas - PaçoPix</title>
+</head>
+
+<body>
+
+<h1>Minhas Contas</h1>
+
+<div th:each="account : ${accounts}">
+
+    <h2>
+        Conta <span th:text="${account.accountNumber}"></span>
+    </h2>
+
+    <p>
+        Saldo:
+        R$
+        <span th:text="${account.balance}"></span>
+    </p>
+
+    <p>
+        Status:
+        <span th:text="${account.status}"></span>
+    </p>
+
+    <a th:href="@{/accounts/{id}/edit(id=${account.id})}">
+        Editar conta
+    </a>
+
+    <hr>
+
+</div>
+
+<a href="/create-account">Criar nova conta</a>
+
+</body>
+</html>
