@@ -11,44 +11,52 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
-public class AccountService{
+public class AccountService {
 
     private final AccountRepository accountRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public AccountService(AccountRepository accountRepository, UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public AccountService(
+            AccountRepository accountRepository,
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder) {
+
         this.accountRepository = accountRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
     public Account createAccount(CreateAccountRequest request) {
+
         if (!request.pin().equals(request.pinConfirm())) {
             throw new IllegalArgumentException("Senhas não são iguais");
         }
 
-        Authentication authentication = SecurityContextHolder
-                .getContext()
-                .getAuthentication();
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
 
         String email = authentication.getName();
 
-
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
+                .orElseThrow(() ->
+                        new RuntimeException("Usuário não encontrado"));
 
         String pinHash = passwordEncoder.encode(request.pin());
+
         String accountNumber;
 
         do {
             accountNumber = String.format(
                     "%08d",
-                    ThreadLocalRandom.current().nextInt(0, 100_000_000)
+                    ThreadLocalRandom.current()
+                            .nextInt(0, 100_000_000)
             );
+
         } while (accountRepository.existsByAccountNumber(accountNumber));
 
         Account account = new Account(
@@ -60,13 +68,19 @@ public class AccountService{
         return accountRepository.save(account);
     }
 
-    public Account updateAccount(Long id, UpdateAccountRequest request) {
+    public Account updateAccount(
+            Long id,
+            UpdateAccountRequest request) {
+
         Account account = accountRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Conta não encontrada"));
+                .orElseThrow(() ->
+                        new RuntimeException("Conta não encontrada"));
 
         if (!request.pin().equals(request.pinConfirm())) {
-            throw new IllegalArgumentException("Senhas não são iguais");
+            throw new IllegalArgumentException(
+                    "Senhas não são iguais");
         }
+
         account.setTransactionPinHash(
                 passwordEncoder.encode(request.pin())
         );
@@ -75,7 +89,51 @@ public class AccountService{
     }
 
     public Account findById(Long id) {
+
         return accountRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Conta não encontrada"));
+                .orElseThrow(() ->
+                        new RuntimeException("Conta não encontrada"));
+    }
+
+    public List<Account> findByUser(User user) {
+
+        return accountRepository.findByUser(user);
+    }
+
+    public List<Account> findMyAccounts() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        String email = authentication.getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new RuntimeException("Usuário não encontrado"));
+
+        return accountRepository.findByUser(user);
+    }
+
+    public Account findMyAccount(Long accountId) {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        String email = authentication.getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new RuntimeException("Usuário não encontrado"));
+
+        Account account = accountRepository.findById(accountId)
+                .orElseThrow(() ->
+                        new RuntimeException("Conta não encontrada"));
+
+        if (!account.getUser().getId().equals(user.getId())) {
+            throw new RuntimeException(
+                    "Conta não pertence ao usuário");
+        }
+
+        return account;
     }
 }
