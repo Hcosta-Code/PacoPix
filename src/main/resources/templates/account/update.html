@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Atualizar Conta - PaçoPix</title>
+</head>
+
+<body>
+
+<h1>Atualizar Conta</h1>
+
+<form th:action="@{/accounts/{id}/update(id=${account.id})}" method="post">
+
+    <div>
+        <label for="pin">Novo PIN:</label>
+        <input
+                type="password"
+                id="pin"
+                name="pin"
+                required>
+    </div>
+
+    <div>
+        <label for="pinConfirm">Confirmar novo PIN:</label>
+        <input
+                type="password"
+                id="pinConfirm"
+                name="pinConfirm"
+                required>
+    </div>
+
+    <button type="submit">Atualizar</button>
+
+</form>
+
+<a href="/dashboard">Voltar</a>
+
+</body>
+</html>

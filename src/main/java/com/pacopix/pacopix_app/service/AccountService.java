@@ -1,6 +1,7 @@
 package com.pacopix.pacopix_app.service;
 
 import com.pacopix.pacopix_app.dto.account.CreateAccountRequest;
+import com.pacopix.pacopix_app.dto.account.UpdateAccountRequest;
 import com.pacopix.pacopix_app.entity.Account;
 import com.pacopix.pacopix_app.entity.User;
 import com.pacopix.pacopix_app.repository.AccountRepository;
@@ -59,15 +60,22 @@ public class AccountService{
         return accountRepository.save(account);
     }
 
-    public Account updateAccount(Long id, Account updatedData) {
+    public Account updateAccount(Long id, UpdateAccountRequest request) {
         Account account = accountRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Conta não encontrada com ID: " + id));
+                .orElseThrow(() -> new RuntimeException("Conta não encontrada"));
 
-        account.setAccountNumber(updatedData.getAccountNumber());
-        if (updatedData.getBalance() != null) {
-            account.setBalance(updatedData.getBalance());
+        if (!request.pin().equals(request.pinConfirm())) {
+            throw new IllegalArgumentException("Senhas não são iguais");
         }
+        account.setTransactionPinHash(
+                passwordEncoder.encode(request.pin())
+        );
 
         return accountRepository.save(account);
+    }
+
+    public Account findById(Long id) {
+        return accountRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Conta não encontrada"));
     }
 }
