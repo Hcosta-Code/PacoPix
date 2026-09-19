@@ -1,36 +1,41 @@
 package com.pacopix.pacopix_app.controller;
 
+import com.pacopix.pacopix_app.dto.pix.PixTransferRequest;
 import com.pacopix.pacopix_app.entity.PixTransaction;
 import com.pacopix.pacopix_app.service.PixService;
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
-import com.pacopix.pacopix_app.entity.PixKey;
-import com.pacopix.pacopix_app.dto.pix.PixTransferRequest;
 
-@RestController
+@Controller
 @RequestMapping("/pix")
 public class PixController {
+
     private final PixService pixService;
 
-    public PixController(PixService pixService){
+    public PixController(PixService pixService) {
         this.pixService = pixService;
     }
 
     @PostMapping("/keys/random/{accountId}")
+    public String generateRandomKey(
+            @PathVariable Long accountId) {
 
-    public PixKey generateRandomKey(@PathVariable Long accountId){
-        return pixService.generateRandomKey(accountId);
+        pixService.generateRandomKey(accountId);
+
+        return "redirect:/dashboard?accountId=" + accountId;
     }
-
+    
     @PostMapping("/transfer")
+    public String transfer(PixTransferRequest request) {
 
-    public PixTransaction transfer(@RequestBody PixTransferRequest request ){
-        return pixService.transferPix(
+        pixService.transferPix(
                 request.getSourceAccountId(),
                 request.getDestinationKey(),
                 request.getAmount()
         );
+
+        return "redirect:/dashboard?accountId=" + request.getSourceAccountId();
     }
 
+
 }
-
-
