@@ -10,6 +10,10 @@
 
 <h1>Transferir Pix</h1>
 
+<div th:if="${error}" style="color: red;">
+    <span th:text="${error}"></span>
+</div>
+
 <form method="post" action="/pix/transfer">
 
     <input

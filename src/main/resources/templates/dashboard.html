@@ -30,6 +30,7 @@
     </form>
 
     <div th:if="${selectedAccount != null}">
+
         <hr>
 
         <h2>Informações da conta</h2>
@@ -50,8 +51,20 @@
             <span th:text="${selectedAccount.status}"></span>
         </p>
 
-        <a th:href="@{/accounts/{id}/edit(id=${selectedAccount.id})}">
+        <a th:href="@{/accounts/{id}/update(id=${selectedAccount.id})}">
             Editar conta
+        </a>
+
+        <br><br>
+
+        <a th:href="@{/pix/transfer(accountId=${selectedAccount.id})}">
+            Transferir Pix
+        </a>
+
+        <br><br>
+
+        <a th:href="@{/pix/keys(accountId=${selectedAccount.id})}">
+            Gerenciar Chaves PIX
         </a>
 
     </div>
@@ -64,30 +77,37 @@
 
     <p>Você ainda não possui uma conta bancária.</p>
 
-    <a href="/create-account">Criar Conta Bancária</a>
+    <a href="/create-account">
+        Criar Conta Bancária
+    </a>
 
 </div>
 
 <br>
 
-<a href="/create-account">Criar Conta Bancária</a>
-
-<a href="/profile/edit">Editar perfil</a>
-
-<a href="/accounts">Ver contas</a>
-
-<a th:href="@{/pix/transfer(accountId=${selectedAccount.id})}">
-    Transferir Pix
+<a href="/create-account">
+    Criar Conta Bancária
 </a>
 
-<a th:href="@{/pix/keys(accountId=${selectedAccount.id})}">
-    Gerenciar Chaves PIX
+<br><br>
+
+<a href="/profile/edit">
+    Editar perfil
 </a>
+
+<br><br>
+
+<a href="/accounts">
+    Ver contas
+</a>
+
+<br><br>
 
 <form method="post" action="/logout">
-    <button type="submit">Sair</button>
+    <button type="submit">
+        Sair
+    </button>
 </form>
-
 
 </body>
 </html>
