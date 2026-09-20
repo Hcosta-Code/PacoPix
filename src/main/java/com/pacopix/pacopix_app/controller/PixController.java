@@ -39,8 +39,8 @@ public class PixController {
         );
     }
 
-    @GetMapping("/transactions/account/{accountId}")
-    public String listTransactions(@PathVariable Long accountId, Model model) {
+    @GetMapping("/transaction/list")
+    public String listTransactions(@RequestParam Long accountId, Model model) {
         Account account = accountService.findMyAccount(accountId);
 
         model.addAttribute("account", account);
