@@ -4,7 +4,9 @@ import com.pacopix.pacopix_app.entity.PixTransaction;
 import com.pacopix.pacopix_app.service.PixService;
 import org.springframework.web.bind.annotation.*;
 import com.pacopix.pacopix_app.entity.PixKey;
+import com.pacopix.pacopix_app.dto.pix.PixTransactionResponse;
 import com.pacopix.pacopix_app.dto.pix.PixTransferRequest;
+import java.util.List;
 
 @RestController
 @RequestMapping("/pix")
@@ -31,6 +33,8 @@ public class PixController {
         );
     }
 
+    @GetMapping ("/transactions/account/{accountId}")
+    public List<PixTransactionResponse> listTransaction(@PathVariable Long accountId) {
+        return pixService.listTransactionsByAccount(accountId);
+    }
 }
-
-
