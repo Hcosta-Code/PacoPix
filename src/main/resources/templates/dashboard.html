@@ -53,6 +53,8 @@
             Editar conta
         </a>
 
+        <br>
+
     </div>
 
 </div>
@@ -74,6 +76,11 @@
 <a href="/profile/edit">Editar perfil</a>
 
 <a href="/accounts">Ver contas</a>
+
+<a th:if="${selectedAccount != null}"
+   th:href="@{/pix/transaction/list(accountId=${selectedAccount.id})}">
+    Histórico de Transações
+</a>
 
 <form method="post" action="/logout">
     <button type="submit">Sair</button>
