@@ -32,31 +32,6 @@
     <div th:if="${selectedAccount != null}">
         <hr>
 
-        <h2>Chave Pix</h2>
-
-        <div th:if="${pixKey == null}">
-
-            <p>Você ainda não possui uma chave Pix aleatória.</p>
-
-            <form method="post"
-                  th:action="@{/pix/keys/random/{accountId}(accountId=${selectedAccount.id})}">
-
-                <button type="submit">
-                    Gerar chave Pix aleatória
-                </button>
-
-            </form>
-
-        </div>
-
-        <div th:if="${pixKey != null}">
-
-            <p>Chave Pix aleatória:</p>
-
-            <strong th:text="${pixKey.key}"></strong>
-
-        </div>
-
         <h2>Informações da conta</h2>
 
         <p>
@@ -103,6 +78,10 @@
 
 <a th:href="@{/pix/transfer(accountId=${selectedAccount.id})}">
     Transferir Pix
+</a>
+
+<a th:href="@{/pix/keys(accountId=${selectedAccount.id})}">
+    Gerenciar Chaves PIX
 </a>
 
 <form method="post" action="/logout">

@@ -145,4 +145,20 @@ public class PageController {
 
         return "pix/transfer";
     }
+
+    @GetMapping("/pix/keys")
+    public String keys(
+            @RequestParam Long accountId,
+            Model model) {
+
+        Account account = accountService.findMyAccount(accountId);
+
+        List<PixKey> pixKeys =
+                pixKeyRepository.findByAccountId(accountId);
+
+        model.addAttribute("selectedAccount", account);
+        model.addAttribute("pixKeys", pixKeys);
+
+        return "pix/keys";
+    }
 }

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Chaves PIX</title>
+</head>
+
+<body>
+
+<h1>Gerenciar Chaves PIX</h1>
+
+<div th:if="${success}">
+    <p th:text="${success}"></p>
+</div>
+
+<div th:if="${error}">
+    <p th:text="${error}"></p>
+</div>
+
+<h2>Conta selecionada</h2>
+
+<p>
+    Número da conta:
+    <strong th:text="${selectedAccount.accountNumber}"></strong>
+</p>
+
+<hr>
+
+<h2>Minhas Chaves PIX</h2>
+
+<div th:if="${#lists.isEmpty(pixKeys)}">
+
+    <p>Nenhuma chave PIX cadastrada.</p>
+
+</div>
+
+<table th:if="${!#lists.isEmpty(pixKeys)}" border="1">
+
+    <thead>
+    <tr>
+        <th>Tipo</th>
+        <th>Chave</th>
+        <th>Ação</th>
+    </tr>
+    </thead>
+
+    <tbody>
+
+    <tr th:each="pixKey : ${pixKeys}">
+
+        <td th:text="${pixKey.type}"></td>
+
+        <td th:text="${pixKey.key}"></td>
+
+        <td>
+
+            <form
+                    th:action="@{/pix-keys/delete}"
+                    method="post">
+
+                <input
+                        type="hidden"
+                        name="id"
+                        th:value="${pixKey.id}">
+
+                <input
+                        type="hidden"
+                        name="accountId"
+                        th:value="${selectedAccount.id}">
+
+                <button type="submit">
+                    Excluir
+                </button>
+
+            </form>
+
+        </td>
+
+    </tr>
+
+    </tbody>
+
+</table>
+
+<hr>
+
+<h2>Gerar chave PIX aleatória</h2>
+
+<p>
+    Sua conta pode possuir uma chave PIX aleatória.
+</p>
+
+<form
+        th:action="@{/pix-keys/random/{accountId}(accountId=${selectedAccount.id})}"
+        method="post">
+
+    <button type="submit">
+        Gerar chave PIX aleatória
+    </button>
+
+</form>
+
+<hr>
+
+<h2>Adicionar chave PIX</h2>
+
+<form
+        th:action="@{/pix-keys/associate}"
+        method="post">
+
+    <input
+            type="hidden"
+            name="contaId"
+            th:value="${selectedAccount.id}">
+
+    <label for="chave">
+        Chave PIX:
+    </label>
+
+    <input
+            type="text"
+            id="chave"
+            name="chave"
+            placeholder="Digite sua chave PIX"
+            required>
+
+    <button type="submit">
+        Adicionar chave
+    </button>
+
+</form>
+
+<hr>
+
+<a th:href="@{/dashboard(accountId=${selectedAccount.id})}">
+    Voltar para o Dashboard
+</a>
+
+</body>
+
+</html>
