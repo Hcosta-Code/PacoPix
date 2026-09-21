@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <title>Editar perfil - PacoPix</title>
@@ -9,7 +10,7 @@
 
 <h1>Editar perfil</h1>
 
-<form method="post" action="/profile/edit">
+<form method="post" th:action="@{/profile/edit}">
 
     <div>
         <label for="name">Nome:</label>
@@ -42,6 +43,8 @@
     <button type="submit">Salvar</button>
 
 </form>
+
+<br>
 
 <a href="/dashboard">Voltar</a>
 

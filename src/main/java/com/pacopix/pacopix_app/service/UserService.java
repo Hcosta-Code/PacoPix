@@ -1,22 +1,38 @@
 package com.pacopix.pacopix_app.service;
 
+import com.pacopix.pacopix_app.controller.AccountController;
 import com.pacopix.pacopix_app.dto.user.CreateUserRequest;
 import com.pacopix.pacopix_app.dto.user.UpdateUserRequest;
 import com.pacopix.pacopix_app.dto.user.UserResponse;
+import com.pacopix.pacopix_app.entity.Account;
 import com.pacopix.pacopix_app.entity.User;
+import com.pacopix.pacopix_app.enums.AccountStatus;
+import com.pacopix.pacopix_app.enums.UserStatus;
+import com.pacopix.pacopix_app.repository.AccountRepository;
+import com.pacopix.pacopix_app.repository.PixKeyRepository;
 import com.pacopix.pacopix_app.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class UserService {
 
+    private final PixKeyRepository pixKeyRepository;
+    private final AccountRepository accountRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository,
+                       PasswordEncoder passwordEncoder,
+                       PixKeyRepository pixKeyRepository,
+                       AccountRepository accountRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.pixKeyRepository = pixKeyRepository;
+        this.accountRepository = accountRepository;
     }
 
     public UserResponse createUser(CreateUserRequest request) {
@@ -72,5 +88,40 @@ public class UserService {
                         new RuntimeException("Usuário não encontrado."));
 
         return UserResponse.fromEntity(user);
+    }
+
+    @Transactional
+    public void deactivateUser(String email) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new RuntimeException("Usuário não encontrado"));
+
+        user.setStatus(UserStatus.INACTIVE);
+
+        userRepository.save(user);
+    }
+
+    @Transactional
+    public void closeUser(String email) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new RuntimeException("Usuário não encontrado"));
+
+        List<Account> accounts =
+                accountRepository.findByUser(user);
+
+        for (Account account : accounts) {
+            pixKeyRepository.deleteByAccount(account);
+
+            account.setStatus(AccountStatus.CLOSED);
+        }
+
+        accountRepository.saveAll(accounts);
+
+        user.setStatus(UserStatus.INACTIVE);
+
+        userRepository.save(user);
     }
 }

@@ -16,6 +16,9 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.pacopix.pacopix_app.dto.pix.PixTransactionResponse;
+import java.util.List;
+
 @Service
 public class PixService {
     private final AccountRepository accountRepository;
@@ -81,6 +84,13 @@ public class PixService {
         return pixTransactionRepository.save(transaction);
     }
 
+    @Transactional
+    public List<PixTransactionResponse> listTransactionsByAccount(Long accountId) {
+        if (!accountRepository.existsById(accountId)) {
+            throw new RuntimeException("Conta não encontrada");
+        }
+        return pixTransactionRepository.findBySourceAccount_IdOrDestinationAccount_IdOrderByCreatedAtDesc(accountId, accountId).stream().map(PixTransactionResponse::fromEntity).toList();
+    }
     //@Transactional
     //public PixTransaction receivePix(Long sourceAccountId,String destinationKey,BigDecimal amount)
 }

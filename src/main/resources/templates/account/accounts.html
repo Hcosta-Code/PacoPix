@@ -3,22 +3,23 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Minhas Contas - PaçoPix</title>
+    <title>Minhas contas - PacoPix</title>
 </head>
 
 <body>
 
-<h1>Minhas Contas</h1>
+<h1>Minhas contas</h1>
+
+<div th:if="${accounts.isEmpty()}">
+    <p>Você não possui contas.</p>
+</div>
 
 <div th:each="account : ${accounts}">
 
-    <h2>
-        Conta <span th:text="${account.accountNumber}"></span>
-    </h2>
+    <h2 th:text="${account.accountNumber}"></h2>
 
     <p>
         Saldo:
-        R$
         <span th:text="${account.balance}"></span>
     </p>
 
@@ -31,11 +32,26 @@
         Editar conta
     </a>
 
+    <form
+            method="post"
+            th:action="@{/accounts/{id}/close(id=${account.id})}"
+            onsubmit="return confirm('Tem certeza que deseja fechar esta conta?');">
+
+        <button type="submit">
+            Fechar conta
+        </button>
+
+    </form>
+
     <hr>
 
 </div>
 
 <a href="/create-account">Criar nova conta</a>
+
+<br>
+
+<a href="/dashboard">Voltar</a>
 
 </body>
 </html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Transações - PaçoPix</title>
+</head>
+
+<body>
+
+<h1>Histórico de transações</h1>
+
+<p>
+    Conta:
+    <span th:text="${account.accountNumber}"></span>
+</p>
+
+<div th:if="${#lists.isEmpty(transactions)}">
+    <p>Esta conta ainda não possui transações.</p>
+</div>
+
+<table th:if="${not #lists.isEmpty(transactions)}">
+    <thead>
+    <tr>
+        <th>Tipo</th>
+        <th>Valor</th>
+        <th>Data e hora</th>
+        <th>Status</th>
+        <th>Outra conta</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="transaction : ${transactions}">
+        <td th:text="${transaction.sourceAccountId == account.id
+                ? 'Enviado'
+                : 'Recebido'}">
+        </td>
+
+        <td>
+            R$ <span th:text="${transaction.amount}"></span>
+        </td>
+
+        <td th:text="${transaction.createdAt}"></td>
+
+        <td th:text="${transaction.status}"></td>
+
+        <td th:text="${transaction.sourceAccountId == account.id
+                ? transaction.destinationAccountNumber
+                : transaction.sourceAccountNumber}">
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<br>
+
+<a th:href="@{/dashboard(accountId=${account.id})}">
+    Voltar para o dashboard
+</a>
+
+</body>
+</html>

@@ -19,16 +19,13 @@ import java.util.List;
 @Controller
 public class PageController {
 
-    private final UserService userService;
     private final AccountService accountService;
     private final PixKeyRepository pixKeyRepository;
 
     public PageController(
-            UserService userService,
             AccountService accountService,
             PixKeyRepository pixKeyRepository) {
 
-        this.userService = userService;
         this.accountService = accountService;
         this.pixKeyRepository = pixKeyRepository;
     }
@@ -56,7 +53,7 @@ public class PageController {
             return "redirect:/dashboard";
         }
 
-        return "login";
+        return "user/login";
     }
 
     @GetMapping("/register")
@@ -69,24 +66,12 @@ public class PageController {
             return "redirect:/dashboard";
         }
 
-        return "register";
+        return "user/register";
     }
 
     @GetMapping("/create-account")
     public String create_account() {
         return "account/create";
-    }
-
-    @GetMapping("/accounts/{id}/update")
-    public String updateAccount(
-            @PathVariable Long id,
-            Model model) {
-
-        Account account = accountService.findById(id);
-
-        model.addAttribute("account", account);
-
-        return "account/update";
     }
 
     @GetMapping("/accounts")

@@ -4,12 +4,16 @@ import com.pacopix.pacopix_app.dto.user.CreateUserRequest;
 import com.pacopix.pacopix_app.dto.user.UpdateUserRequest;
 import com.pacopix.pacopix_app.dto.user.UserResponse;
 import com.pacopix.pacopix_app.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
-@RestController
-@RequestMapping("/users")
+@Controller
 public class UserController {
 
 private final UserService userService;
@@ -18,25 +22,55 @@ private final UserService userService;
         this.userService = userService;
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public UserResponse createUser(
-            @RequestBody CreateUserRequest request
+    @PostMapping("/register")
+    public String register(
+            @Valid @ModelAttribute CreateUserRequest request,
+            BindingResult result
     ) {
 
-        return userService.createUser(request);
+        if (result.hasErrors()) {
+            return "user/register";
+        }
+
+        userService.createUser(request);
+
+        return "redirect:/login";
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> dellUser(@PathVariable Long id) {
-        userService.dellUser(id);
-        return ResponseEntity.noContent().build();
+    @GetMapping("/profile/edit")
+    public String editProfile(
+            Authentication authentication,
+            Model model) {
+
+        String email = authentication.getName();
+
+        UserResponse user = userService.findByEmail(email);
+
+        model.addAttribute("user", user);
+
+        return "user/profile-edit";
     }
 
-    @PutMapping("/{id}")
-    public UserResponse updateUser(@PathVariable Long id, @RequestBody UpdateUserRequest request){
-        return userService.updateUser(id, request);
+    @PostMapping("/profile/edit")
+    public String updateProfile(
+            Authentication authentication,
+            @ModelAttribute UpdateUserRequest request) {
+
+        String email = authentication.getName();
+
+        UserResponse user = userService.findByEmail(email);
+
+        userService.updateUser(user.id(), request);
+
+        return "redirect:/dashboard";
     }
 
+    @PostMapping("/profile/close")
+    public String closeProfile(Authentication authentication) {
+
+        userService.closeUser(authentication.getName());
+
+        return "redirect:/login";
+    }
 
 }

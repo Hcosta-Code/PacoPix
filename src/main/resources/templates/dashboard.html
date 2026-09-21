@@ -8,6 +8,31 @@
 
 <body>
 
+<div class="profile-menu">
+
+    <a href="/profile/edit">
+        Editar perfil
+    </a>
+
+    <form method="post" th:action="@{/logout}">
+        <button type="submit">
+            Sair
+        </button>
+    </form>
+
+    <form
+            method="post"
+            th:action="@{/profile/close}"
+            onsubmit="return confirm('Tem certeza que deseja excluir seu usuário? Todas as suas contas serão fechadas e suas chaves Pix serão excluídas. As transações serão preservadas.');">
+
+        <button type="submit">
+            Excluir usuário
+        </button>
+
+    </form>
+
+</div>
+
 <div th:if="${not #lists.isEmpty(accounts)}">
 
     <h2>Minha Conta</h2>
@@ -31,8 +56,6 @@
 
     <div th:if="${selectedAccount != null}">
 
-        <hr>
-
         <h2>Informações da conta</h2>
 
         <p>
@@ -51,21 +74,7 @@
             <span th:text="${selectedAccount.status}"></span>
         </p>
 
-        <a th:href="@{/accounts/{id}/update(id=${selectedAccount.id})}">
-            Editar conta
-        </a>
-
-        <br><br>
-
-        <a th:href="@{/pix/transfer(accountId=${selectedAccount.id})}">
-            Transferir Pix
-        </a>
-
-        <br><br>
-
-        <a th:href="@{/pix/keys(accountId=${selectedAccount.id})}">
-            Gerenciar Chaves PIX
-        </a>
+        <br>
 
     </div>
 
@@ -77,36 +86,23 @@
 
     <p>Você ainda não possui uma conta bancária.</p>
 
-    <a href="/create-account">
-        Criar Conta Bancária
-    </a>
+    <a href="/create-account">Criar Conta Bancária</a>
 
 </div>
 
 <br>
 
-<a href="/create-account">
-    Criar Conta Bancária
+<a href="/create-account">Criar Conta Bancária</a>
+
+<a href="/accounts">Ver contas</a>
+
+<a th:if="${selectedAccount != null}"
+   th:href="@{/pix/transaction/list(accountId=${selectedAccount.id})}">
+    Histórico de Transações
 </a>
-
-<br><br>
-
-<a href="/profile/edit">
-    Editar perfil
-</a>
-
-<br><br>
-
-<a href="/accounts">
-    Ver contas
-</a>
-
-<br><br>
 
 <form method="post" action="/logout">
-    <button type="submit">
-        Sair
-    </button>
+    <button type="submit">Sair</button>
 </form>
 
 </body>

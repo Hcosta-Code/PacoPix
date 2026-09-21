@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <title>Login - PacoPix</title>
@@ -9,7 +10,7 @@
 
 <h1>Login</h1>
 
-<form method="post" action="/login">
+<form method="post" th:action="@{/login}">
 
     <div>
         <label for="username">Email:</label>

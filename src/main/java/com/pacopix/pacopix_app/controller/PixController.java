@@ -1,67 +1,54 @@
 package com.pacopix.pacopix_app.controller;
 
+import com.pacopix.pacopix_app.entity.PixTransaction;
+import com.pacopix.pacopix_app.service.PixService;
+import org.springframework.web.bind.annotation.*;
+
+import com.pacopix.pacopix_app.entity.Account;
+import com.pacopix.pacopix_app.entity.PixKey;
 import com.pacopix.pacopix_app.dto.pix.PixTransferRequest;
 import com.pacopix.pacopix_app.service.AccountService;
-import com.pacopix.pacopix_app.service.PixService;
-import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+
+import org.springframework.stereotype.Controller;
 
 @Controller
 @RequestMapping("/pix")
 public class PixController {
-
     private final PixService pixService;
     private final AccountService accountService;
 
-    public PixController(
-            PixService pixService,
-            AccountService accountService) {
-
+    public PixController(PixService pixService, AccountService accountService){
         this.pixService = pixService;
         this.accountService = accountService;
     }
 
     @PostMapping("/keys/random/{accountId}")
-    public String generateRandomKey(
-            @PathVariable Long accountId) {
-
-        pixService.generateRandomKey(accountId);
-
-        return "redirect:/dashboard?accountId=" + accountId;
+    @ResponseBody
+    public PixKey generateRandomKey(@PathVariable Long accountId){
+        return pixService.generateRandomKey(accountId);
     }
 
     @PostMapping("/transfer")
-    public String transfer(
-            PixTransferRequest request,
-            Model model) {
+    @ResponseBody
+    public PixTransaction transfer(@RequestBody PixTransferRequest request ){
+        return pixService.transferPix(
+                request.getSourceAccountId(),
+                request.getDestinationKey(),
+                request.getAmount()
+        );
+    }
 
-        try {
+    @GetMapping("/transaction/list")
+    public String listTransactions(@RequestParam Long accountId, Model model) {
+        Account account = accountService.findMyAccount(accountId);
 
-            pixService.transferPix(
-                    request.getSourceAccountId(),
-                    request.getDestinationKey(),
-                    request.getAmount()
-            );
+        model.addAttribute("account", account);
+        model.addAttribute(
+                "transactions",
+                pixService.listTransactionsByAccount(accountId)
+        );
 
-            return "redirect:/dashboard?accountId="
-                    + request.getSourceAccountId();
-
-        } catch (RuntimeException e) {
-
-            model.addAttribute(
-                    "error",
-                    e.getMessage()
-            );
-
-            model.addAttribute(
-                    "selectedAccount",
-                    accountService.findById(
-                            request.getSourceAccountId()
-                    )
-            );
-
-            return "pix/transfer";
-        }
+        return "pix/transactions";
     }
 }

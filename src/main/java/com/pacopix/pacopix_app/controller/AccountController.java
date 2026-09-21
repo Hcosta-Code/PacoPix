@@ -38,4 +38,10 @@ public class AccountController {
 
         return "redirect:/dashboard";
     }
+
+    @PostMapping("/accounts/{id}/close")
+    public String closeAccount(@PathVariable Long id) {
+        accountService.closeAccount(id);
+        return "redirect:/accounts";
+    }
 }

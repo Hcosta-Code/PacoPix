@@ -1,13 +1,38 @@
 services:
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: pacopix-app
+    restart: unless-stopped
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    networks:
+      - pacopix-network
+
+
   postgres:
     image: postgres:18
     container_name: postgres-db
     restart: unless-stopped
 
     environment:
-      POSTGRES_DB: pacopix-db
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: pacoquita
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
 
     ports:
       - "5433:5432"
@@ -19,7 +44,7 @@ services:
       - pacopix-network
 
     healthcheck:
-      test: [ "CMD-SHELL", "pg-isready -U admin -d pacopix-db" ]
+      test: [ "CMD-SHELL", "pg_isready -U admin -d pacopix-db" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -28,6 +53,7 @@ services:
 volumes:
   postgres_data:
     driver: local
+
 
 networks:
   pacopix-network:
