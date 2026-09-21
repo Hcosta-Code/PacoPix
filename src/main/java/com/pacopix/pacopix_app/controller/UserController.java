@@ -65,4 +65,12 @@ private final UserService userService;
         return "redirect:/dashboard";
     }
 
+    @PostMapping("/profile/close")
+    public String closeProfile(Authentication authentication) {
+
+        userService.closeUser(authentication.getName());
+
+        return "redirect:/login";
+    }
+
 }

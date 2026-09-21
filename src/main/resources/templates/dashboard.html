@@ -8,6 +8,31 @@
 
 <body>
 
+<div class="profile-menu">
+
+    <a href="/profile/edit">
+        Editar perfil
+    </a>
+
+    <form method="post" th:action="@{/logout}">
+        <button type="submit">
+            Sair
+        </button>
+    </form>
+
+    <form
+            method="post"
+            th:action="@{/profile/close}"
+            onsubmit="return confirm('Tem certeza que deseja excluir seu usuário? Todas as suas contas serão fechadas e suas chaves Pix serão excluídas. As transações serão preservadas.');">
+
+        <button type="submit">
+            Excluir usuário
+        </button>
+
+    </form>
+
+</div>
+
 <div th:if="${not #lists.isEmpty(accounts)}">
 
     <h2>Minha Conta</h2>
@@ -49,10 +74,6 @@
             <span th:text="${selectedAccount.status}"></span>
         </p>
 
-        <a th:href="@{/accounts/{id}/edit(id=${selectedAccount.id})}">
-            Editar conta
-        </a>
-
         <br>
 
     </div>
@@ -72,8 +93,6 @@
 <br>
 
 <a href="/create-account">Criar Conta Bancária</a>
-
-<a href="/profile/edit">Editar perfil</a>
 
 <a href="/accounts">Ver contas</a>
 
