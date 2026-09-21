@@ -15,6 +15,21 @@
     <span th:text="${account.accountNumber}"></span>
 </p>
 
+<div style="margin-bottom: 20px; padding: 10px; border: 1px solid #ccc; display: inline-block;">
+    <h3>Filtrar por Data</h3>
+    <form action="/pix/filtrar" method="get">
+        <input type="hidden" name="accountId" th:value="${account.id}" />
+
+        <label for="dataInicio">Início:</label>
+        <input type="date" id="dataInicio" name="dataInicio" required>
+
+        <label for="dataFim">Fim:</label>
+        <input type="date" id="dataFim" name="dataFim" required>
+
+        <button type="submit">Filtrar</button>
+    </form>
+</div>
+
 <div th:if="${#lists.isEmpty(transactions)}">
     <p>Esta conta ainda não possui transações.</p>
 </div>

@@ -3,6 +3,10 @@ package com.pacopix.pacopix_app.controller;
 import com.pacopix.pacopix_app.entity.PixTransaction;
 import com.pacopix.pacopix_app.service.PixService;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.format.annotation.DateTimeFormat;
+import java.time.LocalDate;
+import java.util.List;
+import com.pacopix.pacopix_app.dto.pix.PixTransactionResponse;
 
 import com.pacopix.pacopix_app.entity.Account;
 import com.pacopix.pacopix_app.entity.PixKey;
@@ -48,6 +52,23 @@ public class PixController {
                 "transactions",
                 pixService.listTransactionsByAccount(accountId)
         );
+
+        return "pix/transactions";
+    }
+
+    @GetMapping("/filtrar")
+    public String filtrarPorData(
+            @RequestParam Long accountId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicio,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFim,
+            Model model) {
+
+        Account account = accountService.findMyAccount(accountId);
+        model.addAttribute("account", account);
+
+        List<PixTransactionResponse> transacoesFiltradas = pixService.filtrarTransacoesPorData(dataInicio, dataFim);
+
+        model.addAttribute("transactions", transacoesFiltradas);
 
         return "pix/transactions";
     }
