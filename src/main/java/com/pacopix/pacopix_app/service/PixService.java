@@ -24,11 +24,13 @@ public class PixService {
     private final AccountRepository accountRepository;
     private final PixKeyRepository pixKeyRepository;
     private final PixTransactionRepository pixTransactionRepository;
+    private final NotificationService notificationService;
 
-    public PixService(AccountRepository accountRepository, PixKeyRepository pixKeyRepository, PixTransactionRepository pixTransactionRepository) {
+    public PixService(AccountRepository accountRepository, PixKeyRepository pixKeyRepository, PixTransactionRepository pixTransactionRepository, NotificationService notificationService) {
         this.accountRepository = accountRepository;
         this.pixKeyRepository = pixKeyRepository;
         this.pixTransactionRepository = pixTransactionRepository;
+        this.notificationService = notificationService;
     }
 
     public PixKey generateRandomKey(Long accountId){
@@ -81,7 +83,12 @@ public class PixService {
         transaction.setCreatedAt(LocalDateTime.now());
         transaction.setStatus(TransactionStatus.COMPLETED);
 
-        return pixTransactionRepository.save(transaction);
+        PixTransaction savedTransaction = pixTransactionRepository.save(transaction);
+
+        // Dispara a notificação para o usuário
+        notificationService.notificarUsuarioTransacao(savedTransaction);
+
+        return savedTransaction;
     }
 
     @Transactional
