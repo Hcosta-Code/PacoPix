@@ -101,8 +101,9 @@ public class PixService {
 
         PixTransaction savedTransaction = pixTransactionRepository.save(transaction);
 
-        // Dispara a notificação para o usuário
-        notificationService.notificarUsuarioTransacao(savedTransaction);
+        if (savedTransaction.getStatus() == TransactionStatus.COMPLETED) {
+            notificationService.notificarUsuarioTransacao(savedTransaction);
+        }
 
         return savedTransaction;
     }
