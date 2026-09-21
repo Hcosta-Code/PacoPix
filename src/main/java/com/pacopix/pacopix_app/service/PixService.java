@@ -19,6 +19,9 @@ import java.util.UUID;
 import com.pacopix.pacopix_app.dto.pix.PixTransactionResponse;
 import java.util.List;
 
+import com.pacopix.pacopix_app.dto.pix.PixReportResponse;
+import java.time.LocalDate;
+
 @Service
 public class PixService {
     private final AccountRepository accountRepository;
@@ -139,4 +142,70 @@ public class PixService {
     }
     //@Transactional
     //public PixTransaction receivePix(Long sourceAccountId,String destinationKey,BigDecimal amount)
+    public PixReportResponse generateTransactionReport(
+            Long accountId,
+            LocalDate startDate,
+            LocalDate endDate
+    ) {
+        if (!accountRepository.existsById(accountId)) {
+            throw new RuntimeException("Conta não encontrada");
+        }
+
+        if (startDate.isAfter(endDate)) {
+            throw new RuntimeException("A data inicial não pode ser posterior à data final");
+        }
+
+        LocalDateTime startDateTime = startDate.atStartOfDay();
+        LocalDateTime endDateTime = endDate.plusDays(1).atStartOfDay();
+
+        List<PixTransaction> transactions = pixTransactionRepository
+                .findBySourceAccount_IdOrDestinationAccount_IdOrderByCreatedAtDesc(
+                        accountId,
+                        accountId
+                );
+
+        BigDecimal totalSent = BigDecimal.ZERO;
+        BigDecimal totalReceived = BigDecimal.ZERO;
+
+        long sentTransactions = 0;
+        long receivedTransactions = 0;
+
+        for (PixTransaction transaction : transactions) {
+
+            if (transaction.getStatus() != TransactionStatus.COMPLETED) {
+                continue;
+            }
+
+            LocalDateTime createdAt = transaction.getCreatedAt();
+
+            if (createdAt.isBefore(startDateTime) || !createdAt.isBefore(endDateTime)) {
+                continue;
+            }
+
+            if (transaction.getSourceAccount().getId().equals(accountId)) {
+                totalSent = totalSent.add(transaction.getAmount());
+                sentTransactions++;
+            }
+
+            if (transaction.getDestinationAccount().getId().equals(accountId)) {
+                totalReceived = totalReceived.add(transaction.getAmount());
+                receivedTransactions++;
+            }
+        }
+
+        BigDecimal totalMoved = totalSent.add(totalReceived);
+        BigDecimal netBalance = totalReceived.subtract(totalSent);
+
+        return new PixReportResponse(
+                startDate,
+                endDate,
+                totalMoved,
+                totalSent,
+                totalReceived,
+                netBalance,
+                sentTransactions,
+                receivedTransactions,
+                sentTransactions + receivedTransactions
+        );
+    }
 }
