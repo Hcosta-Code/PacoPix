@@ -18,6 +18,14 @@
         <p th:text="'Conta ' + ${account.accountNumber}"></p>
     </header>
 
+    <div th:if="${success}" class="message success-message">
+        <span th:text="${success}"></span>
+    </div>
+
+    <div th:if="${error}" class="message error-message">
+        <span th:text="${error}"></span>
+    </div>
+
     <div class="card">
 
         <div class="card-header">
@@ -60,8 +68,8 @@
 
                         <td
                                 th:text="${transaction.sourceAccountId == account.id
-                            ? 'Enviado'
-                            : 'Recebido'}">
+                                ? 'Enviado'
+                                : 'Recebido'}">
                         </td>
 
                         <td
@@ -71,16 +79,39 @@
                         <td th:text="${transaction.createdAt}"></td>
 
                         <td>
-                        <span
-                                class="badge badge-neutral"
-                                th:text="${transaction.status}">
-                        </span>
+
+                            <span
+                                    class="badge badge-neutral"
+                                    th:text="${transaction.status}">
+                            </span>
+
+                            <form
+                                    th:if="${transaction.status.name() == 'PENDING'
+                                    and transaction.sourceAccountId == account.id}"
+                                    th:action="@{/pix/transaction/{id}/cancel(id=${transaction.id})}"
+                                    method="post"
+                                    style="margin-top: 6px;">
+
+                                <input
+                                        type="hidden"
+                                        name="accountId"
+                                        th:value="${account.id}">
+
+                                <button
+                                        type="submit"
+                                        class="button button-danger button-small"
+                                        onclick="return confirm('Deseja cancelar esta transação?');">
+                                    Cancelar
+                                </button>
+
+                            </form>
+
                         </td>
 
                         <td
                                 th:text="${transaction.sourceAccountId == account.id
-                            ? transaction.destinationAccountNumber
-                            : transaction.sourceAccountNumber}">
+                                ? transaction.destinationAccountNumber
+                                : transaction.sourceAccountNumber}">
                         </td>
 
                     </tr>
