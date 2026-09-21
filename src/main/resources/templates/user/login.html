@@ -3,38 +3,87 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - PacoPix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <body>
 
-<h1>Login</h1>
+<div class="page-container">
 
-<form method="post" th:action="@{/login}">
-
-    <div>
-        <label for="username">Email:</label>
-        <input
-                type="email"
-                id="username"
-                name="username"
-                required>
+    <div class="page-header text-center">
+        <h1>PacoPix</h1>
+        <p>Acesse sua conta</p>
     </div>
 
-    <div>
-        <label for="password">Senha:</label>
-        <input
-                type="password"
-                id="password"
-                name="password"
-                required>
+    <div class="card">
+
+        <div class="card-header">
+            <h2>Entrar</h2>
+        </div>
+
+        <div class="card-body">
+
+            <div th:if="${param.error}" class="message error-message">
+                Email ou senha inválidos.
+            </div>
+
+            <div th:if="${param.logout}" class="message success-message">
+                Você saiu da sua conta.
+            </div>
+
+            <form th:action="@{/login}" method="post">
+
+                <div class="form-group">
+                    <label for="username">Email</label>
+                    <input
+                            type="email"
+                            id="username"
+                            name="username"
+                            class="form-control"
+                            placeholder="Digite seu email"
+                            autocomplete="email"
+                            required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="form-control"
+                            placeholder="Digite sua senha"
+                            autocomplete="current-password"
+                            required>
+                </div>
+
+                <div class="form-actions">
+                    <button
+                            type="submit"
+                            class="button button-primary w-full">
+                        Entrar
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+        <div class="card-footer text-center">
+            <span class="text-muted">Ainda não possui uma conta?</span>
+
+            <a
+                    th:href="@{/register}"
+                    class="text-primary">
+                Criar conta
+            </a>
+        </div>
+
     </div>
 
-    <button type="submit">Entrar</button>
-
-</form>
-
-<a href="/register">Criar conta</a>
+</div>
 
 </body>
 </html>

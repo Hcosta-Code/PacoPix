@@ -1,63 +1,139 @@
 <!DOCTYPE html>
+
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
-    <title>Transações - PaçoPix</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transações - PacoPix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <body>
 
-<h1>Histórico de transações</h1>
+<div class="page-container">
 
-<p>
-    Conta:
-    <span th:text="${account.accountNumber}"></span>
-</p>
+    <header class="page-header">
+        <h1>Transações</h1>
+        <p th:text="'Conta ' + ${account.accountNumber}"></p>
+    </header>
 
-<div th:if="${#lists.isEmpty(transactions)}">
-    <p>Esta conta ainda não possui transações.</p>
+    <div th:if="${success}" class="message success-message">
+        <span th:text="${success}"></span>
+    </div>
+
+    <div th:if="${error}" class="message error-message">
+        <span th:text="${error}"></span>
+    </div>
+
+    <div class="card">
+
+        <div class="card-header">
+            <h2>Histórico</h2>
+        </div>
+
+        <div class="card-body">
+
+            <div
+                    th:if="${#lists.isEmpty(transactions)}"
+                    class="empty-state">
+
+                <h2>Nenhuma transação</h2>
+
+                <p>
+                    Esta conta ainda não possui transações.
+                </p>
+
+            </div>
+
+            <div
+                    th:if="${not #lists.isEmpty(transactions)}"
+                    class="table-container">
+
+                <table class="transaction-table">
+
+                    <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Valor</th>
+                        <th>Data e hora</th>
+                        <th>Status</th>
+                        <th>Outra conta</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="transaction : ${transactions}">
+
+                        <td
+                                th:text="${transaction.sourceAccountId == account.id
+                                ? 'Enviado'
+                                : 'Recebido'}">
+                        </td>
+
+                        <td
+                                th:text="'R$ ' + ${transaction.amount}">
+                        </td>
+
+                        <td th:text="${transaction.createdAt}"></td>
+
+                        <td>
+
+                            <span
+                                    class="badge badge-neutral"
+                                    th:text="${transaction.status}">
+                            </span>
+
+                            <form
+                                    th:if="${transaction.status.name() == 'PENDING'
+                                    and transaction.sourceAccountId == account.id}"
+                                    th:action="@{/pix/transaction/{id}/cancel(id=${transaction.id})}"
+                                    method="post"
+                                    style="margin-top: 6px;">
+
+                                <input
+                                        type="hidden"
+                                        name="accountId"
+                                        th:value="${account.id}">
+
+                                <button
+                                        type="submit"
+                                        class="button button-danger button-small"
+                                        onclick="return confirm('Deseja cancelar esta transação?');">
+                                    Cancelar
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                        <td
+                                th:text="${transaction.sourceAccountId == account.id
+                                ? transaction.destinationAccountNumber
+                                : transaction.sourceAccountNumber}">
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <a
+            th:href="@{/dashboard(accountId=${account.id})}"
+            class="back-button">
+        Voltar
+    </a>
+
 </div>
 
-<table th:if="${not #lists.isEmpty(transactions)}">
-    <thead>
-    <tr>
-        <th>Tipo</th>
-        <th>Valor</th>
-        <th>Data e hora</th>
-        <th>Status</th>
-        <th>Outra conta</th>
-    </tr>
-    </thead>
-
-    <tbody>
-    <tr th:each="transaction : ${transactions}">
-        <td th:text="${transaction.sourceAccountId == account.id
-                ? 'Enviado'
-                : 'Recebido'}">
-        </td>
-
-        <td>
-            R$ <span th:text="${transaction.amount}"></span>
-        </td>
-
-        <td th:text="${transaction.createdAt}"></td>
-
-        <td th:text="${transaction.status}"></td>
-
-        <td th:text="${transaction.sourceAccountId == account.id
-                ? transaction.destinationAccountNumber
-                : transaction.sourceAccountNumber}">
-        </td>
-    </tr>
-    </tbody>
-</table>
-
-<br>
-
-<a th:href="@{/dashboard(accountId=${account.id})}">
-    Voltar para o dashboard
-</a>
-
 </body>
+
 </html>

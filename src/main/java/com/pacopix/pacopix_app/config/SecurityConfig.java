@@ -20,15 +20,14 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login", "/register").permitAll()
-                        
+                        .requestMatchers("/", "/login", "/register", "/css/**").permitAll()
 
                         .requestMatchers("/dashboard").authenticated()
                         .requestMatchers("/profile/**").authenticated()
-                        
+
                         .requestMatchers(HttpMethod.POST, "/users").permitAll()
-                        .requestMatchers(HttpMethod.POST,"/pix/keys/random/**").permitAll()
-                        .requestMatchers(HttpMethod.POST,"/pix/transfer").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/pix/keys/random/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/pix/transfer").permitAll()
                         .anyRequest().authenticated()
                 )
 

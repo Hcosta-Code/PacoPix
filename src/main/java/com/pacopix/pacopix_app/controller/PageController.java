@@ -1,6 +1,9 @@
 package com.pacopix.pacopix_app.controller;
 
 import com.pacopix.pacopix_app.entity.Account;
+import com.pacopix.pacopix_app.entity.PixKey;
+import com.pacopix.pacopix_app.enums.PixKeyType;
+import com.pacopix.pacopix_app.repository.PixKeyRepository;
 import com.pacopix.pacopix_app.service.AccountService;
 import com.pacopix.pacopix_app.service.UserService;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -17,11 +20,14 @@ import java.util.List;
 public class PageController {
 
     private final AccountService accountService;
+    private final PixKeyRepository pixKeyRepository;
 
     public PageController(
-            AccountService accountService) {
+            AccountService accountService,
+            PixKeyRepository pixKeyRepository) {
 
         this.accountService = accountService;
+        this.pixKeyRepository = pixKeyRepository;
     }
 
     @GetMapping("/")
@@ -101,6 +107,54 @@ public class PageController {
 
         model.addAttribute("selectedAccount", selectedAccount);
 
+        PixKey pixKey = pixKeyRepository
+                .findByAccountIdAndType(
+                        selectedAccount.getId(),
+                        PixKeyType.RANDOM
+                )
+                .orElse(null);
+
+        model.addAttribute("pixKey", pixKey);
+
         return "dashboard";
+    }
+
+    @GetMapping("/pix")
+    public String pix(
+            @RequestParam Long accountId,
+            Model model) {
+
+        Account account = accountService.findMyAccount(accountId);
+
+        model.addAttribute("selectedAccount", account);
+
+        return "pix/pix";
+    }
+    @GetMapping("/pix/transfer")
+    public String transferPage(
+            @RequestParam Long accountId,
+            Model model) {
+
+        Account account = accountService.findMyAccount(accountId);
+
+        model.addAttribute("selectedAccount", account);
+
+        return "pix/transfer";
+    }
+
+    @GetMapping("/pix/keys")
+    public String keys(
+            @RequestParam Long accountId,
+            Model model) {
+
+        Account account = accountService.findMyAccount(accountId);
+
+        List<PixKey> pixKeys =
+                pixKeyRepository.findByAccountId(accountId);
+
+        model.addAttribute("selectedAccount", account);
+        model.addAttribute("pixKeys", pixKeys);
+
+        return "pix/keys";
     }
 }
