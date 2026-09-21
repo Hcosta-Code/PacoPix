@@ -26,11 +26,13 @@ public class PixService {
     private final AccountRepository accountRepository;
     private final PixKeyRepository pixKeyRepository;
     private final PixTransactionRepository pixTransactionRepository;
+    private final NotificationService notificationService;
 
-    public PixService(AccountRepository accountRepository, PixKeyRepository pixKeyRepository, PixTransactionRepository pixTransactionRepository) {
+    public PixService(AccountRepository accountRepository, PixKeyRepository pixKeyRepository, PixTransactionRepository pixTransactionRepository, NotificationService notificationService) {
         this.accountRepository = accountRepository;
         this.pixKeyRepository = pixKeyRepository;
         this.pixTransactionRepository = pixTransactionRepository;
+        this.notificationService = notificationService;
     }
 
     public PixKey generateRandomKey(Long accountId){
@@ -73,17 +75,61 @@ public class PixService {
             throw new RuntimeException("Não é possível enviar Pix para própria conta");
         }
 
-        sourceAccount.setBalance(sourceAccount.getBalance().subtract(amount));
-        destinationAccount.setBalance(destinationAccount.getBalance().add(amount));
-
         PixTransaction transaction = new PixTransaction();
+
         transaction.setAmount(amount);
         transaction.setDestinationAccount(destinationAccount);
         transaction.setSourceAccount(sourceAccount);
         transaction.setCreatedAt(LocalDateTime.now());
-        transaction.setStatus(TransactionStatus.COMPLETED);
 
-        return pixTransactionRepository.save(transaction);
+        if (amount.compareTo(new BigDecimal("10000.00")) > 0) {
+
+            transaction.setStatus(TransactionStatus.PENDING);
+
+        } else {
+
+            sourceAccount.setBalance(
+                    sourceAccount.getBalance().subtract(amount)
+            );
+
+            destinationAccount.setBalance(
+                    destinationAccount.getBalance().add(amount)
+            );
+
+            transaction.setStatus(TransactionStatus.COMPLETED);
+        }
+
+        PixTransaction savedTransaction = pixTransactionRepository.save(transaction);
+
+        // Dispara a notificação para o usuário
+        notificationService.notificarUsuarioTransacao(savedTransaction);
+
+        return savedTransaction;
+    }
+
+    @Transactional
+    public void cancelTransaction(Long transactionId, Long accountId) {
+
+        PixTransaction transaction = pixTransactionRepository
+                .findById(transactionId)
+                .orElseThrow(() ->
+                        new RuntimeException("Transação não encontrada"));
+
+        if (!transaction.getSourceAccount().getId().equals(accountId)) {
+            throw new RuntimeException(
+                    "Você não pode cancelar esta transação"
+            );
+        }
+
+        if (transaction.getStatus() != TransactionStatus.PENDING) {
+            throw new RuntimeException(
+                    "Somente transações pendentes podem ser canceladas"
+            );
+        }
+
+        transaction.setStatus(TransactionStatus.CANCELLED);
+
+        pixTransactionRepository.save(transaction);
     }
 
     //@Transactional

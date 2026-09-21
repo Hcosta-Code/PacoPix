@@ -10,47 +10,109 @@ import com.pacopix.pacopix_app.dto.pix.PixTransactionResponse;
 
 import com.pacopix.pacopix_app.entity.Account;
 import com.pacopix.pacopix_app.entity.PixKey;
-import com.pacopix.pacopix_app.dto.pix.PixTransferRequest;
 import com.pacopix.pacopix_app.service.AccountService;
+import com.pacopix.pacopix_app.repository.NotificationRepository;
 import org.springframework.ui.Model;
-
+import com.pacopix.pacopix_app.service.PixService;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/pix")
 public class PixController {
+
     private final PixService pixService;
     private final AccountService accountService;
+    private final NotificationRepository notificationRepository;
 
-    public PixController(PixService pixService, AccountService accountService){
+    public PixController(PixService pixService, AccountService accountService, NotificationRepository notificationRepository){
         this.pixService = pixService;
         this.accountService = accountService;
+        this.notificationRepository = notificationRepository;
     }
 
     @PostMapping("/keys/random/{accountId}")
     @ResponseBody
-    public PixKey generateRandomKey(@PathVariable Long accountId){
+    public PixKey generateRandomKey(@PathVariable Long accountId) {
         return pixService.generateRandomKey(accountId);
     }
 
     @PostMapping("/transfer")
-    @ResponseBody
-    public PixTransaction transfer(@RequestBody PixTransferRequest request ){
-        return pixService.transferPix(
-                request.getSourceAccountId(),
-                request.getDestinationKey(),
-                request.getAmount()
-        );
+    public String transfer(
+            @RequestParam Long sourceAccountId,
+            @RequestParam String destinationKey,
+            @RequestParam java.math.BigDecimal amount,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+
+            pixService.transferPix(
+                    sourceAccountId,
+                    destinationKey,
+                    amount
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "success",
+                    "PIX realizado com sucesso."
+            );
+
+        } catch (RuntimeException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    e.getMessage()
+            );
+        }
+
+        return "redirect:/pix/transaction/list?accountId=" + sourceAccountId;
+    }
+
+    @PostMapping("/transaction/{id}/cancel")
+    public String cancelTransaction(
+            @PathVariable Long id,
+            @RequestParam Long accountId,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+
+            pixService.cancelTransaction(id, accountId);
+
+            redirectAttributes.addFlashAttribute(
+                    "success",
+                    "Transação cancelada com sucesso."
+            );
+
+        } catch (RuntimeException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    e.getMessage()
+            );
+        }
+
+        return "redirect:/pix/transaction/list?accountId=" + accountId;
     }
 
     @GetMapping("/transaction/list")
-    public String listTransactions(@RequestParam Long accountId, Model model) {
+    public String listTransactions(
+            @RequestParam Long accountId,
+            Model model) {
+
         Account account = accountService.findMyAccount(accountId);
 
         model.addAttribute("account", account);
+
         model.addAttribute(
                 "transactions",
                 pixService.listTransactionsByAccount(accountId)
+        );
+
+        model.addAttribute(
+                "notifications",
+                notificationRepository.findByAccountIdOrderByCreatedAtDesc(accountId)
         );
 
         return "pix/transactions";

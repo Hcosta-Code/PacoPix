@@ -3,107 +3,185 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Dashboard - PacoPix</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PacoPix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <body>
 
-<div class="profile-menu">
+<div class="page-container">
 
-    <a href="/profile/edit">
-        Editar perfil
-    </a>
+    <header class="page-header">
+        <h1>PacoPix</h1>
+        <p>Olá, seja bem-vindo.</p>
+    </header>
 
-    <form method="post" th:action="@{/logout}">
-        <button type="submit">
-            Sair
-        </button>
-    </form>
+    <div class="form-actions">
+        <a href="/profile/edit" class="button button-secondary">
+            Editar perfil
+        </a>
 
-    <form
-            method="post"
-            th:action="@{/profile/close}"
-            onsubmit="return confirm('Tem certeza que deseja excluir seu usuário? Todas as suas contas serão fechadas e suas chaves Pix serão excluídas. As transações serão preservadas.');">
+        <form method="post" th:action="@{/logout}">
+            <button type="submit" class="button button-secondary">
+                Sair
+            </button>
+        </form>
+    </div>
 
-        <button type="submit">
-            Excluir usuário
-        </button>
+    <div th:if="${not #lists.isEmpty(accounts)}">
 
-    </form>
+        <div class="card mt-3">
 
-</div>
+            <div class="card-header">
+                <h2>Minha conta</h2>
+            </div>
 
-<div th:if="${not #lists.isEmpty(accounts)}">
+            <div class="card-body">
 
-    <h2>Minha Conta</h2>
+                <form method="get" action="/dashboard">
 
-    <form method="get" action="/dashboard">
+                    <div class="form-group">
+                        <label for="account">Conta</label>
 
-        <label for="account">Conta:</label>
+                        <select
+                                id="account"
+                                name="accountId"
+                                class="form-control"
+                                onchange="this.form.submit()">
 
-        <select id="account" name="accountId" onchange="this.form.submit()">
+                            <option
+                                    th:each="account : ${accounts}"
+                                    th:value="${account.id}"
+                                    th:text="${account.accountNumber}"
+                                    th:selected="${account.id == selectedAccount.id}">
+                            </option>
 
-            <option
-                    th:each="account : ${accounts}"
-                    th:value="${account.id}"
-                    th:text="${account.accountNumber}"
-                    th:selected="${account.id == selectedAccount.id}">
-            </option>
+                        </select>
+                    </div>
 
-        </select>
+                </form>
 
-    </form>
+                <div th:if="${selectedAccount != null}">
 
-    <div th:if="${selectedAccount != null}">
+                    <div class="account-info">
 
-        <h2>Informações da conta</h2>
+                        <div>
+                            <span class="account-info-label">
+                                Conta
+                            </span>
 
-        <p>
-            Número da conta:
-            <span th:text="${selectedAccount.accountNumber}"></span>
-        </p>
+                            <strong
+                                    class="account-info-value"
+                                    th:text="${selectedAccount.accountNumber}">
+                            </strong>
+                        </div>
 
-        <p>
-            Saldo:
-            R$
-            <span th:text="${selectedAccount.balance}"></span>
-        </p>
+                    </div>
 
-        <p>
-            Status:
-            <span th:text="${selectedAccount.status}"></span>
-        </p>
+                    <div class="list">
 
-        <br>
+                        <div class="list-item">
+
+                            <div class="list-item-content">
+                                <span class="list-item-title">
+                                    Saldo
+                                </span>
+                            </div>
+
+                            <strong
+                                    class="text-primary"
+                                    th:text="'R$ ' + ${selectedAccount.balance}">
+                            </strong>
+
+                        </div>
+
+                        <div class="list-item">
+
+                            <div class="list-item-content">
+                                <span class="list-item-title">
+                                    Status
+                                </span>
+                            </div>
+
+                            <span
+                                    class="badge badge-neutral"
+                                    th:text="${selectedAccount.status}">
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="form-actions mt-2">
+
+            <a
+                    th:href="@{/pix(accountId=${selectedAccount.id})}"
+                    class="button button-primary">
+                PIX
+            </a>
+
+            <a
+                    th:href="@{/pix/transaction/list(accountId=${selectedAccount.id})}"
+                    class="button button-secondary">
+                Transações
+            </a>
+
+            <a
+                    href="/accounts"
+                    class="button button-secondary">
+                Contas
+            </a>
+
+        </div>
+
+    </div>
+
+    <div th:if="${#lists.isEmpty(accounts)}"
+         class="card mt-3">
+
+        <div class="empty-state">
+
+            <h2>Você ainda não possui uma conta.</h2>
+
+            <a
+                    href="/create-account"
+                    class="button button-primary mt-2">
+                Criar conta
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="card mt-3">
+
+        <div class="card-body">
+
+            <form
+                    method="post"
+                    th:action="@{/profile/close}"
+                    onsubmit="return confirm('Tem certeza que deseja excluir seu usuário? Todas as suas contas serão fechadas e suas chaves Pix serão excluídas. As transações serão preservadas.');">
+
+                <button
+                        type="submit"
+                        class="button button-danger">
+                    Excluir usuário
+                </button>
+
+            </form>
+
+        </div>
 
     </div>
 
 </div>
-
-<div th:if="${#lists.isEmpty(accounts)}">
-
-    <h2>Minha Conta</h2>
-
-    <p>Você ainda não possui uma conta bancária.</p>
-
-    <a href="/create-account">Criar Conta Bancária</a>
-
-</div>
-
-<br>
-
-<a href="/create-account">Criar Conta Bancária</a>
-
-<a href="/accounts">Ver contas</a>
-
-<a th:if="${selectedAccount != null}"
-   th:href="@{/pix/transaction/list(accountId=${selectedAccount.id})}">
-    Histórico de Transações
-</a>
-
-<form method="post" action="/logout">
-    <button type="submit">Sair</button>
-</form>
 
 </body>
 </html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chaves PIX - PacoPix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <header class="page-header">
+        <h1>Chaves PIX</h1>
+        <p>Conta <strong th:text="${selectedAccount.accountNumber}"></strong></p>
+    </header>
+
+    <div th:if="${success}" class="message success-message">
+        <span th:text="${success}"></span>
+    </div>
+
+    <div th:if="${error}" class="message error-message">
+        <span th:text="${error}"></span>
+    </div>
+
+    <div class="card">
+
+        <div class="card-header">
+            <h2>Chaves cadastradas</h2>
+        </div>
+
+        <div class="card-body">
+
+            <div th:if="${#lists.isEmpty(pixKeys)}"
+                 class="empty-state">
+
+                <p>Nenhuma chave PIX cadastrada.</p>
+
+            </div>
+
+            <div th:if="${!#lists.isEmpty(pixKeys)}"
+                 class="list">
+
+                <div
+                        th:each="pixKey : ${pixKeys}"
+                        class="list-item">
+
+                    <div class="list-item-content">
+
+                        <span
+                                class="list-item-title"
+                                th:text="${pixKey.type}">
+                        </span>
+
+                        <span
+                                class="list-item-description"
+                                th:text="${pixKey.key}">
+                        </span>
+
+                    </div>
+
+                    <form
+                            th:action="@{/pix-keys/delete}"
+                            method="post">
+
+                        <input
+                                type="hidden"
+                                name="id"
+                                th:value="${pixKey.id}">
+
+                        <input
+                                type="hidden"
+                                name="accountId"
+                                th:value="${selectedAccount.id}">
+
+                        <button
+                                type="submit"
+                                class="button button-danger button-small">
+                            Excluir
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card mt-2">
+
+        <div class="card-body">
+
+            <h2>Adicionar chave</h2>
+
+            <form
+                    th:action="@{/pix-keys/associate}"
+                    method="post">
+
+                <input
+                        type="hidden"
+                        name="contaId"
+                        th:value="${selectedAccount.id}">
+
+                <div class="form-group">
+                    <label for="chave">Chave PIX</label>
+
+                    <input
+                            type="text"
+                            id="chave"
+                            name="chave"
+                            class="form-control"
+                            placeholder="Digite sua chave"
+                            required>
+                </div>
+
+                <button
+                        type="submit"
+                        class="button button-primary">
+                    Adicionar
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <div class="card mt-2">
+
+        <div class="card-body">
+
+            <h2>Chave aleatória</h2>
+
+            <p class="text-muted mb-2">
+                Gere uma chave aleatória para esta conta.
+            </p>
+
+            <form
+                    th:action="@{/pix-keys/random/{accountId}(accountId=${selectedAccount.id})}"
+                    method="post">
+
+                <button
+                        type="submit"
+                        class="button button-secondary">
+                    Gerar chave
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <a
+            th:href="@{/dashboard(accountId=${selectedAccount.id})}"
+            class="back-button">
+        Voltar
+    </a>
+
+</div>
+
+</body>
+</html>
