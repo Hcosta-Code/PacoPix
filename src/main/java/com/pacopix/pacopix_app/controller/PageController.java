@@ -119,6 +119,17 @@ public class PageController {
         return "dashboard";
     }
 
+    @GetMapping("/pix")
+    public String pix(
+            @RequestParam Long accountId,
+            Model model) {
+
+        Account account = accountService.findMyAccount(accountId);
+
+        model.addAttribute("selectedAccount", account);
+
+        return "pix/pix";
+    }
     @GetMapping("/pix/transfer")
     public String transferPage(
             @RequestParam Long accountId,

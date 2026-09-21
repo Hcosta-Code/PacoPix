@@ -3,140 +3,166 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Chaves PIX</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chaves PIX - PacoPix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <body>
 
-<h1>Gerenciar Chaves PIX</h1>
+<div class="page-container">
 
-<div th:if="${success}">
-    <p th:text="${success}"></p>
-</div>
+    <header class="page-header">
+        <h1>Chaves PIX</h1>
+        <p>Conta <strong th:text="${selectedAccount.accountNumber}"></strong></p>
+    </header>
 
-<div th:if="${error}">
-    <p th:text="${error}"></p>
-</div>
+    <div th:if="${success}" class="message success-message">
+        <span th:text="${success}"></span>
+    </div>
 
-<h2>Conta selecionada</h2>
+    <div th:if="${error}" class="message error-message">
+        <span th:text="${error}"></span>
+    </div>
 
-<p>
-    Número da conta:
-    <strong th:text="${selectedAccount.accountNumber}"></strong>
-</p>
+    <div class="card">
 
-<hr>
+        <div class="card-header">
+            <h2>Chaves cadastradas</h2>
+        </div>
 
-<h2>Minhas Chaves PIX</h2>
+        <div class="card-body">
 
-<div th:if="${#lists.isEmpty(pixKeys)}">
+            <div th:if="${#lists.isEmpty(pixKeys)}"
+                 class="empty-state">
 
-    <p>Nenhuma chave PIX cadastrada.</p>
+                <p>Nenhuma chave PIX cadastrada.</p>
 
-</div>
+            </div>
 
-<table th:if="${!#lists.isEmpty(pixKeys)}" border="1">
+            <div th:if="${!#lists.isEmpty(pixKeys)}"
+                 class="list">
 
-    <thead>
-    <tr>
-        <th>Tipo</th>
-        <th>Chave</th>
-        <th>Ação</th>
-    </tr>
-    </thead>
+                <div
+                        th:each="pixKey : ${pixKeys}"
+                        class="list-item">
 
-    <tbody>
+                    <div class="list-item-content">
 
-    <tr th:each="pixKey : ${pixKeys}">
+                        <span
+                                class="list-item-title"
+                                th:text="${pixKey.type}">
+                        </span>
 
-        <td th:text="${pixKey.type}"></td>
+                        <span
+                                class="list-item-description"
+                                th:text="${pixKey.key}">
+                        </span>
 
-        <td th:text="${pixKey.key}"></td>
+                    </div>
 
-        <td>
+                    <form
+                            th:action="@{/pix-keys/delete}"
+                            method="post">
+
+                        <input
+                                type="hidden"
+                                name="id"
+                                th:value="${pixKey.id}">
+
+                        <input
+                                type="hidden"
+                                name="accountId"
+                                th:value="${selectedAccount.id}">
+
+                        <button
+                                type="submit"
+                                class="button button-danger button-small">
+                            Excluir
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card mt-2">
+
+        <div class="card-body">
+
+            <h2>Adicionar chave</h2>
 
             <form
-                    th:action="@{/pix-keys/delete}"
+                    th:action="@{/pix-keys/associate}"
                     method="post">
 
                 <input
                         type="hidden"
-                        name="id"
-                        th:value="${pixKey.id}">
-
-                <input
-                        type="hidden"
-                        name="accountId"
+                        name="contaId"
                         th:value="${selectedAccount.id}">
 
-                <button type="submit">
-                    Excluir
+                <div class="form-group">
+                    <label for="chave">Chave PIX</label>
+
+                    <input
+                            type="text"
+                            id="chave"
+                            name="chave"
+                            class="form-control"
+                            placeholder="Digite sua chave"
+                            required>
+                </div>
+
+                <button
+                        type="submit"
+                        class="button button-primary">
+                    Adicionar
                 </button>
 
             </form>
 
-        </td>
+        </div>
 
-    </tr>
+    </div>
 
-    </tbody>
+    <div class="card mt-2">
 
-</table>
+        <div class="card-body">
 
-<hr>
+            <h2>Chave aleatória</h2>
 
-<h2>Gerar chave PIX aleatória</h2>
+            <p class="text-muted mb-2">
+                Gere uma chave aleatória para esta conta.
+            </p>
 
-<p>
-    Sua conta pode possuir uma chave PIX aleatória.
-</p>
+            <form
+                    th:action="@{/pix-keys/random/{accountId}(accountId=${selectedAccount.id})}"
+                    method="post">
 
-<form
-        th:action="@{/pix-keys/random/{accountId}(accountId=${selectedAccount.id})}"
-        method="post">
+                <button
+                        type="submit"
+                        class="button button-secondary">
+                    Gerar chave
+                </button>
 
-    <button type="submit">
-        Gerar chave PIX aleatória
-    </button>
+            </form>
 
-</form>
+        </div>
 
-<hr>
+    </div>
 
-<h2>Adicionar chave PIX</h2>
+    <a
+            th:href="@{/dashboard(accountId=${selectedAccount.id})}"
+            class="back-button">
+        Voltar
+    </a>
 
-<form
-        th:action="@{/pix-keys/associate}"
-        method="post">
-
-    <input
-            type="hidden"
-            name="contaId"
-            th:value="${selectedAccount.id}">
-
-    <label for="chave">
-        Chave PIX:
-    </label>
-
-    <input
-            type="text"
-            id="chave"
-            name="chave"
-            placeholder="Digite sua chave PIX"
-            required>
-
-    <button type="submit">
-        Adicionar chave
-    </button>
-
-</form>
-
-<hr>
-
-<a th:href="@{/dashboard(accountId=${selectedAccount.id})}">
-    Voltar para o Dashboard
-</a>
+</div>
 
 </body>
-
 </html>
