@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,80 +10,155 @@
 
 <body>
 
-<div class="container">
+<div class="page-container">
 
-    <h1>Relatório de Transações</h1>
+    <header class="page-header">
+        <h1>Relatório de Transações</h1>
+        <p>Consulte o resumo das movimentações da sua conta por período.</p>
+    </header>
 
-    <p th:text="'Conta: ' + ${account.accountNumber}"></p>
+    <div class="card">
 
-    <form th:action="@{/pix/report}" method="get">
-
-        <input type="hidden"
-               name="accountId"
-               th:value="${account.id}">
-
-        <div>
-            <label for="startDate">Data inicial</label>
-            <input type="date"
-                   id="startDate"
-                   name="startDate"
-                   th:value="${startDate}"
-                   required>
+        <div class="card-header">
+            <h2>Período do relatório</h2>
         </div>
 
-        <div>
-            <label for="endDate">Data final</label>
-            <input type="date"
-                   id="endDate"
-                   name="endDate"
-                   th:value="${endDate}"
-                   required>
+        <div class="card-body">
+
+            <div class="account-info mb-2">
+                <div>
+                    <span class="account-info-label">Conta selecionada</span>
+                    <strong
+                            class="account-info-value"
+                            th:text="${account.accountNumber}">
+                    </strong>
+                </div>
+            </div>
+
+            <form th:action="@{/pix/report}" method="get">
+
+                <input
+                        type="hidden"
+                        name="accountId"
+                        th:value="${account.id}">
+
+                <div class="report-date-grid">
+
+                    <div class="form-group">
+                        <label for="startDate">Data inicial</label>
+                        <input
+                                class="form-control"
+                                type="date"
+                                id="startDate"
+                                name="startDate"
+                                th:value="${startDate}"
+                                required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endDate">Data final</label>
+                        <input
+                                class="form-control"
+                                type="date"
+                                id="endDate"
+                                name="endDate"
+                                th:value="${endDate}"
+                                required>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <button
+                            type="submit"
+                            class="button button-primary">
+                        Gerar relatório
+                    </button>
+                </div>
+
+            </form>
+
         </div>
-
-        <button type="submit">Gerar relatório</button>
-
-    </form>
-
-    <div th:if="${report != null}">
-
-        <h2>Resumo do período</h2>
-
-        <p>
-            Total movimentado:
-            R$ <span th:text="${report.totalMoved}"></span>
-        </p>
-
-        <p>
-            Total enviado:
-            R$ <span th:text="${report.totalSent}"></span>
-        </p>
-
-        <p>
-            Total recebido:
-            R$ <span th:text="${report.totalReceived}"></span>
-        </p>
-
-        <p>
-            Saldo líquido:
-            R$ <span th:text="${report.netBalance}"></span>
-        </p>
-
-        <p>
-            Transações enviadas:
-            <span th:text="${report.sentTransactions}"></span>
-        </p>
-
-        <p>
-            Transações recebidas:
-            <span th:text="${report.receivedTransactions}"></span>
-        </p>
-
-        <p>
-            Total de transações:
-            <span th:text="${report.totalTransactions}"></span>
-        </p>
 
     </div>
+
+    <div
+            class="card mt-3"
+            th:if="${report != null}">
+
+        <div class="card-header">
+            <h2>Resumo do período</h2>
+        </div>
+
+        <div class="card-body">
+
+            <div class="report-grid">
+
+                <div class="report-item">
+                    <span class="report-label">Total movimentado</span>
+                    <strong
+                            class="report-value"
+                            th:text="'R$ ' + ${report.totalMoved}">
+                    </strong>
+                </div>
+
+                <div class="report-item">
+                    <span class="report-label">Total recebido</span>
+                    <strong
+                            class="report-value text-primary"
+                            th:text="'R$ ' + ${report.totalReceived}">
+                    </strong>
+                </div>
+
+                <div class="report-item">
+                    <span class="report-label">Total enviado</span>
+                    <strong
+                            class="report-value text-danger"
+                            th:text="'R$ ' + ${report.totalSent}">
+                    </strong>
+                </div>
+
+                <div class="report-item">
+                    <span class="report-label">Saldo líquido</span>
+                    <strong
+                            class="report-value"
+                            th:classappend="${report.netBalance.signum() >= 0} ? ' text-primary' : ' text-danger'"
+                            th:text="'R$ ' + ${report.netBalance}">
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="list">
+
+                <div class="list-item">
+                    <span class="list-item-title">Transações enviadas</span>
+                    <strong th:text="${report.sentTransactions}"></strong>
+                </div>
+
+                <div class="list-item">
+                    <span class="list-item-title">Transações recebidas</span>
+                    <strong th:text="${report.receivedTransactions}"></strong>
+                </div>
+
+                <div class="list-item">
+                    <span class="list-item-title">Total de transações</span>
+                    <strong th:text="${report.totalTransactions}"></strong>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <a
+            th:href="@{/dashboard(accountId=${account.id})}"
+            class="back-button">
+        Voltar ao dashboard
+    </a>
 
 </div>
 
