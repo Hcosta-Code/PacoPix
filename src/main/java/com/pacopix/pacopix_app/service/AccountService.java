@@ -4,8 +4,11 @@ import com.pacopix.pacopix_app.dto.account.CreateAccountRequest;
 import com.pacopix.pacopix_app.dto.account.UpdateAccountRequest;
 import com.pacopix.pacopix_app.entity.Account;
 import com.pacopix.pacopix_app.entity.User;
+import com.pacopix.pacopix_app.enums.AccountStatus;
 import com.pacopix.pacopix_app.repository.AccountRepository;
+import com.pacopix.pacopix_app.repository.PixKeyRepository;
 import com.pacopix.pacopix_app.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,15 +23,18 @@ public class AccountService {
     private final AccountRepository accountRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PixKeyRepository pixKeyRepository;
 
     public AccountService(
             AccountRepository accountRepository,
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            PixKeyRepository pixKeyRepository) {
 
         this.accountRepository = accountRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.pixKeyRepository = pixKeyRepository;
     }
 
     public Account createAccount(CreateAccountRequest request) {
@@ -135,5 +141,17 @@ public class AccountService {
         }
 
         return account;
+    }
+
+    @Transactional
+    public void closeAccount(Long accountId) {
+
+        Account account = findMyAccount(accountId);
+
+        pixKeyRepository.deleteByAccount(account);
+
+        account.setStatus(AccountStatus.CLOSED);
+
+        accountRepository.save(account);
     }
 }

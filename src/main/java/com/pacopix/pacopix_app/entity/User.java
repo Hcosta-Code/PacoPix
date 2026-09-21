@@ -1,6 +1,7 @@
 package com.pacopix.pacopix_app.entity;
 
 
+import com.pacopix.pacopix_app.enums.UserStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
@@ -28,6 +29,10 @@ public class User {
 
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private UserStatus status = UserStatus.ACTIVE;
 
     public User(String name, String email, String cpf, String passwordHash) {
         this.name = name;
