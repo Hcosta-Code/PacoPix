@@ -13,39 +13,52 @@
 
 <div class="page-container">
 
-    <header class="page-header">
-        <h1>Transações</h1>
-        <p th:text="'Conta ' + ${account.accountNumber}"></p>
+    <header class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start; position: relative;">
+        <div>
+            <h1 style="margin-bottom: 5px;">Transações</h1>
+            <p th:text="'Conta ' + ${account.accountNumber}" style="margin-top: 0;"></p>
+        </div>
+
+        <div style="position: relative; margin-top: 10px;">
+            <button onclick="toggleNotifications()" style="background: none; border: none; font-size: 24px; cursor: pointer; position: relative;">
+                🔔
+                <span th:if="${notifications != null and not #lists.isEmpty(notifications)}"
+                      style="position: absolute; top: -5px; right: -5px; background: #e74c3c; color: white; border-radius: 50%; padding: 2px 6px; font-size: 12px; font-weight: bold;"
+                      th:text="${#lists.size(notifications)}"></span>
+            </button>
+
+            <div id="notif-dropdown" style="display: none; position: absolute; right: 0; top: 45px; width: 320px; background: #fff; border: 1px solid #ddd; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 15px; z-index: 1000; text-align: left;">
+                <h3 style="margin-top: 0; font-size: 16px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Minhas Notificações</h3>
+
+                <div th:if="${#lists.isEmpty(notifications)}">
+                    <p style="font-size: 14px; color: #666; margin: 0;">Nenhuma notificação recente.</p>
+                </div>
+
+                <ul th:if="${not #lists.isEmpty(notifications)}" style="margin: 0; padding: 0; list-style: none; max-height: 250px; overflow-y: auto;">
+                    <li th:each="n : ${notifications}" style="padding: 10px 0; border-bottom: 1px solid #eee; font-size: 14px;">
+                        <span style="color: #888; font-size: 12px;" th:text="${#temporals.format(n.createdAt, 'dd/MM/yyyy HH:mm')}">Data</span><br>
+                        <strong style="color: #333;" th:text="${n.message}">Mensagem</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
     </header>
 
-<div th:if="${notifications != null and not #lists.isEmpty(notifications)}" style="margin: 20px 0; padding: 15px; border: 1px solid #ddd; background-color: #f8f9fa;">
-    <h3>Minhas Notificações</h3>
-    <ul style="margin: 0; padding-left: 20px;">
-        <li th:each="n : ${notifications}">
-            <span th:text="${#temporals.format(n.createdAt, 'dd/MM/yyyy HH:mm')}">Data</span> —
-            <strong th:text="${n.message}">Mensagem</strong>
-        </li>
-    </ul>
-</div>
+    <div style="margin-bottom: 20px; padding: 10px; border: 1px solid #ccc; display: inline-block; background-color: #fff; border-radius: 6px;">
+        <h3>Filtrar por Data</h3>
+        <form action="/pix/filtrar" method="get">
+            <input type="hidden" name="accountId" th:value="${account.id}" />
 
-<div style="margin-bottom: 20px; padding: 10px; border: 1px solid #ccc; display: inline-block;">
-    <h3>Filtrar por Data</h3>
-    <form action="/pix/filtrar" method="get">
-        <input type="hidden" name="accountId" th:value="${account.id}" />
+            <label for="dataInicio">Início:</label>
+            <input type="date" id="dataInicio" name="dataInicio" required>
 
-        <label for="dataInicio">Início:</label>
-        <input type="date" id="dataInicio" name="dataInicio" required>
+            <label for="dataFim">Fim:</label>
+            <input type="date" id="dataFim" name="dataFim" required>
 
-        <label for="dataFim">Fim:</label>
-        <input type="date" id="dataFim" name="dataFim" required>
+            <button type="submit">Filtrar</button>
+        </form>
+    </div>
 
-        <button type="submit">Filtrar</button>
-    </form>
-</div>
-
-<div th:if="${#lists.isEmpty(transactions)}">
-    <p>Esta conta ainda não possui transações.</p>
-</div>
     <div th:if="${success}" class="message success-message">
         <span th:text="${success}"></span>
     </div>
@@ -55,31 +68,18 @@
     </div>
 
     <div class="card">
-
         <div class="card-header">
             <h2>Histórico</h2>
         </div>
 
         <div class="card-body">
-
-            <div
-                    th:if="${#lists.isEmpty(transactions)}"
-                    class="empty-state">
-
+            <div th:if="${#lists.isEmpty(transactions)}" class="empty-state">
                 <h2>Nenhuma transação</h2>
-
-                <p>
-                    Esta conta ainda não possui transações.
-                </p>
-
+                <p>Esta conta ainda não possui transações.</p>
             </div>
 
-            <div
-                    th:if="${not #lists.isEmpty(transactions)}"
-                    class="table-container">
-
+            <div th:if="${not #lists.isEmpty(transactions)}" class="table-container">
                 <table class="transaction-table">
-
                     <thead>
                     <tr>
                         <th>Tipo</th>
@@ -89,79 +89,47 @@
                         <th>Outra conta</th>
                     </tr>
                     </thead>
-
                     <tbody>
-
                     <tr th:each="transaction : ${transactions}">
-
-                        <td
-                                th:text="${transaction.sourceAccountId == account.id
-                                ? 'Enviado'
-                                : 'Recebido'}">
-                        </td>
-
-                        <td
-                                th:text="'R$ ' + ${transaction.amount}">
-                        </td>
-
+                        <td th:text="${transaction.sourceAccountId == account.id ? 'Enviado' : 'Recebido'}"></td>
+                        <td th:text="'R$ ' + ${transaction.amount}"></td>
                         <td th:text="${transaction.createdAt}"></td>
-
                         <td>
-
-                            <span
-                                    class="badge badge-neutral"
-                                    th:text="${transaction.status}">
-                            </span>
-
-                            <form
-                                    th:if="${transaction.status.name() == 'PENDING'
-                                    and transaction.sourceAccountId == account.id}"
-                                    th:action="@{/pix/transaction/{id}/cancel(id=${transaction.id})}"
-                                    method="post"
-                                    style="margin-top: 6px;">
-
-                                <input
-                                        type="hidden"
-                                        name="accountId"
-                                        th:value="${account.id}">
-
-                                <button
-                                        type="submit"
-                                        class="button button-danger button-small"
+                            <span class="badge badge-neutral" th:text="${transaction.status}"></span>
+                            <form th:if="${transaction.status.name() == 'PENDING' and transaction.sourceAccountId == account.id}"
+                                  th:action="@{/pix/transaction/{id}/cancel(id=${transaction.id})}"
+                                  method="post" style="margin-top: 6px;">
+                                <input type="hidden" name="accountId" th:value="${account.id}">
+                                <button type="submit" class="button button-danger button-small"
                                         onclick="return confirm('Deseja cancelar esta transação?');">
                                     Cancelar
                                 </button>
-
                             </form>
-
                         </td>
-
-                        <td
-                                th:text="${transaction.sourceAccountId == account.id
-                                ? transaction.destinationAccountNumber
-                                : transaction.sourceAccountNumber}">
-                        </td>
-
+                        <td th:text="${transaction.sourceAccountId == account.id ? transaction.destinationAccountNumber : transaction.sourceAccountNumber}"></td>
                     </tr>
-
                     </tbody>
-
                 </table>
-
             </div>
-
         </div>
-
     </div>
 
-    <a
-            th:href="@{/dashboard(accountId=${account.id})}"
-            class="back-button">
+    <a th:href="@{/dashboard(accountId=${account.id})}" class="back-button">
         Voltar
     </a>
 
 </div>
 
-</body>
+<script>
+    function toggleNotifications() {
+        var dropdown = document.getElementById("notif-dropdown");
+        if (dropdown.style.display === "none" || dropdown.style.display === "") {
+            dropdown.style.display = "block";
+        } else {
+            dropdown.style.display = "none";
+        }
+    }
+</script>
 
+</body>
 </html>
