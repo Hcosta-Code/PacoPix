@@ -10,6 +10,8 @@ import com.pacopix.pacopix_app.repository.PixKeyRepository;
 import com.pacopix.pacopix_app.repository.PixTransactionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -102,8 +104,9 @@ public class PixService {
 
         PixTransaction savedTransaction = pixTransactionRepository.save(transaction);
 
-        // Dispara a notificação para o usuário
-        notificationService.notificarUsuarioTransacao(savedTransaction);
+        if (savedTransaction.getStatus() == TransactionStatus.COMPLETED) {
+            notificationService.notificarUsuarioTransacao(savedTransaction);
+        }
 
         return savedTransaction;
     }
@@ -133,6 +136,8 @@ public class PixService {
         pixTransactionRepository.save(transaction);
     }
 
+    //@Transactional
+    //public PixTransaction receivePix(Long sourceAccountId,String destinationKey,BigDecimal amount)
     @Transactional
     public List<PixTransactionResponse> listTransactionsByAccount(Long accountId) {
         if (!accountRepository.existsById(accountId)) {
@@ -140,8 +145,7 @@ public class PixService {
         }
         return pixTransactionRepository.findBySourceAccount_IdOrDestinationAccount_IdOrderByCreatedAtDesc(accountId, accountId).stream().map(PixTransactionResponse::fromEntity).toList();
     }
-    //@Transactional
-    //public PixTransaction receivePix(Long sourceAccountId,String destinationKey,BigDecimal amount)
+
     public PixReportResponse generateTransactionReport(
             Long accountId,
             LocalDate startDate,
@@ -207,5 +211,18 @@ public class PixService {
                 receivedTransactions,
                 sentTransactions + receivedTransactions
         );
+    }
+
+    public List<PixTransactionResponse> filtrarTransacoesPorData(
+            LocalDate dataInicio,
+            LocalDate dataFim
+    ) {
+        LocalDateTime inicio = dataInicio.atStartOfDay();
+        LocalDateTime fim = dataFim.atTime(LocalTime.MAX);
+
+        return pixTransactionRepository.findByCreatedAtBetween(inicio, fim)
+                .stream()
+                .map(PixTransactionResponse::fromEntity)
+                .toList();
     }
 }
