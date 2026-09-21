@@ -109,4 +109,32 @@ public class PixController {
 
         return "pix/transactions";
     }
+
+    @GetMapping("/report")
+    public String transactionReport(
+            @RequestParam Long accountId,
+            @RequestParam(required = false) java.time.LocalDate startDate,
+            @RequestParam(required = false) java.time.LocalDate endDate,
+            Model model) {
+
+        Account account = accountService.findMyAccount(accountId);
+
+        model.addAttribute("account", account);
+
+        if (startDate != null && endDate != null) {
+            model.addAttribute(
+                    "report",
+                    pixService.generateTransactionReport(
+                            accountId,
+                            startDate,
+                            endDate
+                    )
+            );
+
+            model.addAttribute("startDate", startDate);
+            model.addAttribute("endDate", endDate);
+        }
+
+        return "pix/report";
+    }
 }

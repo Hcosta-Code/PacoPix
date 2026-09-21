@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório de Transações - PacoPix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Relatório de Transações</h1>
+
+    <p th:text="'Conta: ' + ${account.accountNumber}"></p>
+
+    <form th:action="@{/pix/report}" method="get">
+
+        <input type="hidden"
+               name="accountId"
+               th:value="${account.id}">
+
+        <div>
+            <label for="startDate">Data inicial</label>
+            <input type="date"
+                   id="startDate"
+                   name="startDate"
+                   th:value="${startDate}"
+                   required>
+        </div>
+
+        <div>
+            <label for="endDate">Data final</label>
+            <input type="date"
+                   id="endDate"
+                   name="endDate"
+                   th:value="${endDate}"
+                   required>
+        </div>
+
+        <button type="submit">Gerar relatório</button>
+
+    </form>
+
+    <div th:if="${report != null}">
+
+        <h2>Resumo do período</h2>
+
+        <p>
+            Total movimentado:
+            R$ <span th:text="${report.totalMoved}"></span>
+        </p>
+
+        <p>
+            Total enviado:
+            R$ <span th:text="${report.totalSent}"></span>
+        </p>
+
+        <p>
+            Total recebido:
+            R$ <span th:text="${report.totalReceived}"></span>
+        </p>
+
+        <p>
+            Saldo líquido:
+            R$ <span th:text="${report.netBalance}"></span>
+        </p>
+
+        <p>
+            Transações enviadas:
+            <span th:text="${report.sentTransactions}"></span>
+        </p>
+
+        <p>
+            Transações recebidas:
+            <span th:text="${report.receivedTransactions}"></span>
+        </p>
+
+        <p>
+            Total de transações:
+            <span th:text="${report.totalTransactions}"></span>
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+</html>
