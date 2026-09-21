@@ -58,6 +58,20 @@ public class PixKeyService {
             case INVALID -> false;
         };
     }
+    public void excluirChave(Long id, Long accountId) {
+
+        PixKey pixKey = pixKeyRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Chave PIX não encontrada."));
+
+        if (!pixKey.getAccount().getId().equals(accountId)) {
+            throw new RuntimeException(
+                    "Essa chave não pertence à conta."
+            );
+        }
+
+        pixKeyRepository.delete(pixKey);
+    }
 
     private String removeNonNumericCharacters(String value) {
         return value.replaceAll("\\D", "");

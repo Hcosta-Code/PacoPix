@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transferir PIX - PacoPix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <header class="page-header">
+        <h1>Transferir PIX</h1>
+        <p>Envie dinheiro para outra conta.</p>
+    </header>
+
+    <div th:if="${error}" class="message error-message">
+        <span th:text="${error}"></span>
+    </div>
+
+    <div class="card">
+
+        <div class="card-body">
+
+            <div class="account-info mb-3">
+                <div>
+                    <span class="account-info-label">
+                        Conta de origem
+                    </span>
+
+                    <strong
+                            class="account-info-value"
+                            th:text="${selectedAccount.accountNumber}">
+                    </strong>
+                </div>
+
+                <div>
+                    <span class="account-info-label">
+                        Saldo
+                    </span>
+
+                    <strong
+                            class="account-info-value"
+                            th:text="'R$ ' + ${selectedAccount.balance}">
+                    </strong>
+                </div>
+            </div>
+
+            <form method="post" action="/pix/transfer">
+
+                <input
+                        type="hidden"
+                        name="sourceAccountId"
+                        th:value="${selectedAccount.id}">
+
+                <div class="form-group">
+                    <label for="destinationKey">
+                        Chave PIX
+                    </label>
+
+                    <input
+                            type="text"
+                            id="destinationKey"
+                            name="destinationKey"
+                            class="form-control"
+                            placeholder="CPF, e-mail, telefone ou chave aleatória"
+                            autocomplete="off"
+                            required>
+                </div>
+
+                <div class="form-group">
+                    <label for="amount">
+                        Valor
+                    </label>
+
+                    <input
+                            type="number"
+                            id="amount"
+                            name="amount"
+                            class="form-control"
+                            step="0.01"
+                            min="0.01"
+                            placeholder="0,00"
+                            required>
+                </div>
+
+                <div class="form-actions">
+
+                    <button
+                            type="submit"
+                            class="button button-primary">
+                        Transferir
+                    </button>
+
+                    <a
+                            th:href="@{/dashboard(accountId=${selectedAccount.id})}"
+                            class="button button-secondary">
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <a
+            th:href="@{/pix(accountId=${selectedAccount.id})}"
+            class="back-button">
+        Voltar para PIX
+    </a>
+
+</div>
+
+</body>
+</html>
