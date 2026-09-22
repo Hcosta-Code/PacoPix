@@ -508,3 +508,44 @@ textarea:focus-visible {
         min-width: 650px;
     }
 }
+
+.report-date-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.report-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.report-item {
+    padding: 18px;
+    background: #fafaf8;
+    border: 1px solid #e5e5e2;
+    border-radius: 7px;
+}
+
+.report-label {
+    display: block;
+    margin-bottom: 6px;
+    color: #777777;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.report-value {
+    display: block;
+    color: #292929;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+@media (max-width: 700px) {
+    .report-date-grid,
+    .report-grid {
+        grid-template-columns: 1fr;
+    }
+}
