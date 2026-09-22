@@ -84,6 +84,12 @@ public class PixService {
             throw new RuntimeException("Não é possível enviar Pix para própria conta");
         }
 
+        if (destinationAccount.getStatus() != AccountStatus.ACTIVE) {
+            throw new RuntimeException(
+                    "A conta destinatária não está habilitada para receber Pix"
+            );
+        }
+
         PixTransaction transaction = new PixTransaction();
 
         transaction.setAmount(amount);
