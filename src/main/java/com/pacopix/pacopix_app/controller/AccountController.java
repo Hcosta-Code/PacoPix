@@ -29,7 +29,7 @@ public class AccountController {
 
         model.addAttribute("account", account);
 
-        return "account/edit";
+        return "account/update";
     }
 
     @PostMapping("/accounts/{id}/edit")
