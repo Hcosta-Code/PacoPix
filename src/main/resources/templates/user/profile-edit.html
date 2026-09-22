@@ -3,51 +3,94 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Editar perfil - PacoPix</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <body>
 
-<h1>Editar perfil</h1>
+<div class="page-container">
 
-<form method="post" th:action="@{/profile/edit}">
+    <header class="page-header">
+        <h1>Editar perfil</h1>
+        <p>Atualize suas informações pessoais.</p>
+    </header>
 
-    <div>
-        <label for="name">Nome:</label>
-        <input
-                type="text"
-                id="name"
-                name="name"
-                th:value="${user.name()}"
-                required>
-    </div>
+    <main class="card">
 
-    <div>
-        <label for="email">Email:</label>
-        <input
-                type="email"
-                id="email"
-                name="email"
-                th:value="${user.email()}"
-                required>
-    </div>
+        <div class="card-header">
+            <h2>Informações do perfil</h2>
+        </div>
 
-    <div>
-        <label for="password">Nova senha:</label>
-        <input
-                type="password"
-                id="password"
-                name="password">
-    </div>
+        <div class="card-body">
 
-    <button type="submit">Salvar</button>
+            <form method="post" th:action="@{/profile/edit}">
 
-</form>
+                <div class="form-group">
+                    <label for="name">Nome:</label>
 
-<br>
+                    <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            class="form-control"
+                            th:value="${user.name()}"
+                            placeholder="Digite seu nome"
+                            required>
+                </div>
 
-<a href="/dashboard">Voltar</a>
+                <div class="form-group">
+                    <label for="email">Email:</label>
+
+                    <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            class="form-control"
+                            th:value="${user.email()}"
+                            placeholder="Digite seu email"
+                            required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Nova senha:</label>
+
+                    <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="form-control"
+                            placeholder="Digite uma nova senha">
+
+                    <small>
+                        Deixe em branco caso não queira alterar sua senha.
+                    </small>
+                </div>
+
+                <div class="form-actions">
+
+                    <button
+                            type="submit"
+                            class="button button-primary">
+                        Salvar
+                    </button>
+
+                    <a
+                            href="/dashboard"
+                            class="button button-secondary">
+                        Voltar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</div>
 
 </body>
 </html>

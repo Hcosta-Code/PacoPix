@@ -3,57 +3,101 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastro - PacoPix</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <body>
 
-<h1>Criar conta</h1>
+<div class="page-container">
 
-<form th:action="@{/register}" method="post">
+    <header class="page-header">
+        <h1>Criar conta</h1>
+        <p>Preencha seus dados para criar sua conta no PacoPix.</p>
+    </header>
 
-    <div>
-        <label for="name">Nome:</label>
-        <input
-                type="text"
-                id="name"
-                name="name"
-                required>
-    </div>
+    <main class="card">
 
-    <div>
-        <label for="email">Email:</label>
-        <input
-                type="email"
-                id="email"
-                name="email"
-                required>
-    </div>
+        <div class="card-header">
+            <h2>Dados da conta</h2>
+        </div>
 
-    <div>
-        <label for="cpf">CPF:</label>
-        <input
-                type="text"
-                id="cpf"
-                name="cpf"
-                required>
-    </div>
+        <div class="card-body">
 
-    <div>
-        <label for="password">Senha:</label>
-        <input
-                type="password"
-                id="password"
-                name="password"
-                required>
-    </div>
+            <form th:action="@{/register}" method="post">
 
-    <button type="submit">Cadastrar</button>
+                <div class="form-group">
+                    <label for="name">Nome:</label>
 
-</form>
+                    <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            class="form-control"
+                            placeholder="Digite seu nome"
+                            required>
+                </div>
 
-<a href="/login">Já tenho uma conta</a>
+                <div class="form-group">
+                    <label for="email">Email:</label>
+
+                    <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            class="form-control"
+                            placeholder="Digite seu email"
+                            required>
+                </div>
+
+                <div class="form-group">
+                    <label for="cpf">CPF:</label>
+
+                    <input
+                            type="text"
+                            id="cpf"
+                            name="cpf"
+                            class="form-control"
+                            placeholder="Digite seu CPF"
+                            required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Senha:</label>
+
+                    <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="form-control"
+                            placeholder="Digite sua senha"
+                            required>
+                </div>
+
+                <div class="form-actions">
+
+                    <button
+                            type="submit"
+                            class="button button-primary">
+                        Cadastrar
+                    </button>
+
+                    <a
+                            href="/login"
+                            class="button button-secondary">
+                        Já tenho uma conta
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</div>
 
 </body>
 </html>
