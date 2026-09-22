@@ -3,6 +3,7 @@ package com.pacopix.pacopix_app.service;
 import com.pacopix.pacopix_app.entity.Account;
 import com.pacopix.pacopix_app.entity.PixKey;
 import com.pacopix.pacopix_app.entity.PixTransaction;
+import com.pacopix.pacopix_app.enums.AccountStatus;
 import com.pacopix.pacopix_app.enums.PixKeyType;
 import com.pacopix.pacopix_app.enums.TransactionStatus;
 import com.pacopix.pacopix_app.repository.AccountRepository;
@@ -62,6 +63,11 @@ public class PixService {
     @Transactional
     public PixTransaction transferPix(Long sourceAccountId, String destinationKey, BigDecimal amount){
         Account sourceAccount = accountRepository.findById(sourceAccountId).orElseThrow(()-> new RuntimeException("conta não encotrada"));
+
+        if (sourceAccount.getStatus() != AccountStatus.ACTIVE) {
+            throw new RuntimeException("A conta não está habilitada para realizar transferências");
+        }
+
         PixKey pixKey = pixKeyRepository.findByKey(destinationKey).orElseThrow(()->new RuntimeException("chave pix não cadastrada"));
 
         if(amount.compareTo(BigDecimal.ZERO) <= 0){
@@ -89,6 +95,10 @@ public class PixService {
 
             transaction.setStatus(TransactionStatus.PENDING);
 
+            if (amount.compareTo(new BigDecimal("14000.00")) > 0) {
+                sourceAccount.setStatus(AccountStatus.BLOCKED);
+            }
+
         } else {
 
             sourceAccount.setBalance(
@@ -103,6 +113,7 @@ public class PixService {
         }
 
         PixTransaction savedTransaction = pixTransactionRepository.save(transaction);
+        accountRepository.save(sourceAccount);
 
         if (savedTransaction.getStatus() == TransactionStatus.COMPLETED) {
             notificationService.notificarUsuarioTransacao(savedTransaction);
