@@ -3,56 +3,117 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Minhas contas - PacoPix</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <body>
 
-<h1>Minhas contas</h1>
+<div class="page-container">
 
-<div th:if="${accounts.isEmpty()}">
-    <p>Você não possui contas.</p>
+    <header class="page-header">
+        <h1>Minhas contas</h1>
+        <p>Visualize e gerencie suas contas PacoPix.</p>
+    </header>
+
+    <div th:if="${accounts.isEmpty()}" class="card">
+
+        <div class="empty-state">
+            <h2>Nenhuma conta encontrada</h2>
+            <p>Você não possui contas cadastradas.</p>
+        </div>
+
+    </div>
+
+    <main class="card" th:unless="${accounts.isEmpty()}">
+
+        <div class="card-header">
+            <h2>Contas cadastradas</h2>
+        </div>
+
+        <div class="card-body">
+
+            <div class="list">
+
+                <div
+                        class="list-item"
+                        th:each="account : ${accounts}">
+
+                    <div class="list-item-content">
+
+                        <span
+                                class="list-item-title"
+                                th:text="${account.accountNumber}">
+                            Número da conta
+                        </span>
+
+                        <span class="list-item-description">
+                            Saldo:
+                            <strong th:text="${account.balance}">
+                                0,00
+                            </strong>
+                        </span>
+
+                        <span class="list-item-description">
+                            Status:
+                            <span
+                                    class="badge badge-neutral"
+                                    th:text="${account.status}">
+                                ATIVA
+                            </span>
+                        </span>
+
+                    </div>
+
+                    <div class="form-actions">
+
+                        <a
+                                th:href="@{/accounts/{id}/edit(id=${account.id})}"
+                                class="button button-secondary button-small">
+                            Editar
+                        </a>
+
+                        <form
+                                method="post"
+                                th:action="@{/accounts/{id}/close(id=${account.id})}"
+                                onsubmit="return confirm('Tem certeza que deseja fechar esta conta?');">
+
+                            <button
+                                    type="submit"
+                                    class="button button-danger button-small">
+                                Fechar
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <div class="form-actions">
+
+        <a
+                href="/create-account"
+                class="button button-primary">
+            Criar nova conta
+        </a>
+
+        <a
+                href="/dashboard"
+                class="button button-secondary">
+            Voltar
+        </a>
+
+    </div>
+
 </div>
-
-<div th:each="account : ${accounts}">
-
-    <h2 th:text="${account.accountNumber}"></h2>
-
-    <p>
-        Saldo:
-        <span th:text="${account.balance}"></span>
-    </p>
-
-    <p>
-        Status:
-        <span th:text="${account.status}"></span>
-    </p>
-
-    <a th:href="@{/accounts/{id}/edit(id=${account.id})}">
-        Editar conta
-    </a>
-
-    <form
-            method="post"
-            th:action="@{/accounts/{id}/close(id=${account.id})}"
-            onsubmit="return confirm('Tem certeza que deseja fechar esta conta?');">
-
-        <button type="submit">
-            Fechar conta
-        </button>
-
-    </form>
-
-    <hr>
-
-</div>
-
-<a href="/create-account">Criar nova conta</a>
-
-<br>
-
-<a href="/dashboard">Voltar</a>
 
 </body>
 </html>
