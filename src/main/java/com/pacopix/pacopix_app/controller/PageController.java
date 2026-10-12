@@ -5,6 +5,7 @@ import com.pacopix.pacopix_app.entity.PixKey;
 import com.pacopix.pacopix_app.enums.PixKeyType;
 import com.pacopix.pacopix_app.repository.PixKeyRepository;
 import com.pacopix.pacopix_app.service.AccountService;
+import com.pacopix.pacopix_app.service.ContactService;
 import com.pacopix.pacopix_app.service.UserService;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -21,13 +22,16 @@ public class PageController {
 
     private final AccountService accountService;
     private final PixKeyRepository pixKeyRepository;
+    private final ContactService contactService;
 
     public PageController(
             AccountService accountService,
-            PixKeyRepository pixKeyRepository) {
+            PixKeyRepository pixKeyRepository,
+            ContactService contactService) {
 
         this.accountService = accountService;
         this.pixKeyRepository = pixKeyRepository;
+        this.contactService = contactService;
     }
 
     @GetMapping("/")
@@ -130,6 +134,7 @@ public class PageController {
 
         return "pix/pix";
     }
+
     @GetMapping("/pix/transfer")
     public String transferPage(
             @RequestParam Long accountId,
@@ -138,6 +143,7 @@ public class PageController {
         Account account = accountService.findMyAccount(accountId);
 
         model.addAttribute("selectedAccount", account);
+        model.addAttribute("contacts", contactService.listarContatosPorConta(accountId));
 
         return "pix/transfer";
     }

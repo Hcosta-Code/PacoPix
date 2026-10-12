@@ -1,23 +1,21 @@
 package com.pacopix.pacopix_app.controller;
 
-import com.pacopix.pacopix_app.entity.PixTransaction;
-import com.pacopix.pacopix_app.service.PixService;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.format.annotation.DateTimeFormat;
-import java.time.LocalDate;
-import java.util.List;
 import com.pacopix.pacopix_app.dto.pix.PixTransactionResponse;
-
 import com.pacopix.pacopix_app.entity.Account;
 import com.pacopix.pacopix_app.entity.PixKey;
-import com.pacopix.pacopix_app.service.AccountService;
 import com.pacopix.pacopix_app.repository.NotificationRepository;
-import org.springframework.ui.Model;
+import com.pacopix.pacopix_app.service.AccountService;
+import com.pacopix.pacopix_app.service.ContactService;
 import com.pacopix.pacopix_app.service.PixService;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 
 @Controller
 @RequestMapping("/pix")
@@ -26,11 +24,16 @@ public class PixController {
     private final PixService pixService;
     private final AccountService accountService;
     private final NotificationRepository notificationRepository;
+    private final ContactService contactService;
 
-    public PixController(PixService pixService, AccountService accountService, NotificationRepository notificationRepository){
+    public PixController(PixService pixService,
+                         AccountService accountService,
+                         NotificationRepository notificationRepository,
+                         ContactService contactService) {
         this.pixService = pixService;
         this.accountService = accountService;
         this.notificationRepository = notificationRepository;
+        this.contactService = contactService;
     }
 
     @PostMapping("/keys/random/{accountId}")
@@ -43,16 +46,24 @@ public class PixController {
     public String transfer(
             @RequestParam Long sourceAccountId,
             @RequestParam String destinationKey,
-            @RequestParam java.math.BigDecimal amount,
+            @RequestParam BigDecimal amount,
+            @RequestParam(required = false, defaultValue = "false") boolean saveAsContact,
             RedirectAttributes redirectAttributes) {
 
         try {
-
             pixService.transferPix(
                     sourceAccountId,
                     destinationKey,
                     amount
             );
+
+            if (saveAsContact) {
+                try {
+                    Account sourceAccount = accountService.findMyAccount(sourceAccountId);
+                    contactService.salvarContatoPorChave(sourceAccount, destinationKey);
+                } catch (RuntimeException ignored) {
+                }
+            }
 
             redirectAttributes.addFlashAttribute(
                     "success",
@@ -60,7 +71,6 @@ public class PixController {
             );
 
         } catch (RuntimeException e) {
-
             redirectAttributes.addFlashAttribute(
                     "error",
                     e.getMessage()
@@ -70,6 +80,53 @@ public class PixController {
         return "redirect:/pix/transaction/list?accountId=" + sourceAccountId;
     }
 
+    @PostMapping("/contacts/save")
+    public String saveContact(
+            @RequestParam Long accountId,
+            @RequestParam String pixKeyValue,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            Account account = accountService.findMyAccount(accountId);
+            contactService.salvarContatoPorChave(account, pixKeyValue);
+
+            redirectAttributes.addFlashAttribute(
+                    "success",
+                    "Contato salvo com sucesso."
+            );
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    e.getMessage()
+            );
+        }
+
+        return "redirect:/pix/transaction/list?accountId=" + accountId;
+    }
+
+    @PostMapping("/contacts/{id}/delete")
+    public String deleteContact(
+            @PathVariable Long id,
+            @RequestParam Long accountId,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            contactService.deletarContato(id, accountId);
+
+            redirectAttributes.addFlashAttribute(
+                    "success",
+                    "Contato removido com sucesso."
+            );
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    e.getMessage()
+            );
+        }
+
+        return "redirect:/pix/transaction/list?accountId=" + accountId;
+    }
+
     @PostMapping("/transaction/{id}/cancel")
     public String cancelTransaction(
             @PathVariable Long id,
@@ -77,7 +134,6 @@ public class PixController {
             RedirectAttributes redirectAttributes) {
 
         try {
-
             pixService.cancelTransaction(id, accountId);
 
             redirectAttributes.addFlashAttribute(
@@ -86,7 +142,6 @@ public class PixController {
             );
 
         } catch (RuntimeException e) {
-
             redirectAttributes.addFlashAttribute(
                     "error",
                     e.getMessage()
@@ -115,13 +170,19 @@ public class PixController {
                 notificationRepository.findByAccountIdOrderByCreatedAtDesc(accountId)
         );
 
+        model.addAttribute(
+                "contacts",
+                contactService.listarContatosPorConta(accountId)
+        );
+
         return "pix/transactions";
     }
+
     @GetMapping("/report")
     public String transactionReport(
             @RequestParam Long accountId,
-            @RequestParam(required = false) java.time.LocalDate startDate,
-            @RequestParam(required = false) java.time.LocalDate endDate,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate,
             Model model) {
 
         Account account = accountService.findMyAccount(accountId);
@@ -159,6 +220,16 @@ public class PixController {
                 pixService.filtrarTransacoesPorData(dataInicio, dataFim);
 
         model.addAttribute("transactions", transacoesFiltradas);
+
+        model.addAttribute(
+                "notifications",
+                notificationRepository.findByAccountIdOrderByCreatedAtDesc(accountId)
+        );
+
+        model.addAttribute(
+                "contacts",
+                contactService.listarContatosPorConta(accountId)
+        );
 
         return "pix/transactions";
     }
