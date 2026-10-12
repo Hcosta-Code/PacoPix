@@ -48,6 +48,14 @@
         </div>
     </header>
 
+    <div th:if="${success}" class="message success-message" style="margin-bottom: 20px;">
+        <span th:text="${success}"></span>
+    </div>
+
+    <div th:if="${error}" class="message error-message" style="margin-bottom: 20px;">
+        <span th:text="${error}"></span>
+    </div>
+
     <div class="card" style="margin-bottom: 20px;">
         <div class="card-header">
             <h2>Filtrar por Data</h2>
@@ -73,14 +81,6 @@
                 </button>
             </form>
         </div>
-    </div>
-
-    <div th:if="${success}" class="message success-message">
-        <span th:text="${success}"></span>
-    </div>
-
-    <div th:if="${error}" class="message error-message">
-        <span th:text="${error}"></span>
     </div>
 
     <div class="card">
@@ -112,15 +112,37 @@
                         <td th:text="${transaction.createdAt}"></td>
                         <td>
                             <span class="badge badge-neutral" th:text="${transaction.status}"></span>
-                            <form th:if="${transaction.status.name() == 'PENDING' and transaction.sourceAccountId == account.id}"
-                                  th:action="@{/pix/transaction/{id}/cancel(id=${transaction.id})}"
-                                  method="post" style="margin-top: 6px;">
-                                <input type="hidden" name="accountId" th:value="${account.id}">
-                                <button type="submit" class="button button-danger button-small"
-                                        onclick="return confirm('Deseja cancelar esta transação?');">
-                                    Cancelar
+                            <div th:if="${transaction.status.name() == 'PENDING' and transaction.sourceAccountId == account.id}"
+                                 style="display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap;">
+
+                                <!-- Botão de Desbloquear Conta (apenas se BLOCKED) -->
+                                <form th:if="${account.status.name() == 'BLOCKED'}"
+                                      th:action="@{/pix/transaction/{id}/unblock-account(id=${transaction.id})}" method="post">
+                                    <input type="hidden" name="accountId" th:value="${account.id}">
+                                    <button type="submit" class="button button-warning button-small"
+                                            onclick="return confirm('Deseja desbloquear a conta? A transação continuará pendente.');">
+                                        Desbloquear Conta
+                                    </button>
+                                </form>
+
+                                <!-- Botão de Aprovar: Desativado/Cinza se a conta estiver BLOCKED -->
+                                <button type="button"
+                                        class="button button-success button-small"
+                                        th:disabled="${account.status.name() == 'BLOCKED'}"
+                                        th:style="${account.status.name() == 'BLOCKED'} ? 'opacity: 0.5; cursor: not-allowed; background-color: #6c757d; border-color: #6c757d;' : ''"
+                                        th:onclick="${account.status.name() == 'ACTIVE'} ? 'openPinModal(' + ${transaction.id} + ')' : ''">
+                                    Aprovar
                                 </button>
-                            </form>
+
+                                <!-- Botão de Cancelar -->
+                                <form th:action="@{/pix/transaction/{id}/cancel(id=${transaction.id})}" method="post">
+                                    <input type="hidden" name="accountId" th:value="${account.id}">
+                                    <button type="submit" class="button button-danger button-small"
+                                            onclick="return confirm('Deseja cancelar esta transação?');">
+                                        Cancelar
+                                    </button>
+                                </form>
+                            </div>
                         </td>
                         <td th:text="${transaction.sourceAccountId == account.id ? transaction.destinationAccountNumber : transaction.sourceAccountNumber}"></td>
                     </tr>
@@ -136,6 +158,32 @@
 
 </div>
 
+<!-- Modal para Digitação do PIN -->
+<div id="pinModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; justify-content: center; align-items: center;">
+    <div style="background: #fff; padding: 25px; border-radius: 8px; max-width: 380px; width: 90%; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <h3 style="margin-top: 0; color: #333; font-size: 18px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Confirmação de Segurança</h3>
+        <p style="font-size: 14px; color: #666; margin-bottom: 15px;">Informe o PIN para aprovar a transação:</p>
+
+        <form id="approveForm" method="post" action="">
+            <input type="hidden" name="accountId" th:value="${account.id}">
+
+            <div style="margin-bottom: 20px;">
+                <input type="password" id="modalPin" name="pin" required placeholder="Digite o PIN"
+                       style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; text-align: center; box-sizing: border-box;">
+            </div>
+
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button type="button" onclick="closePinModal()" class="button button-secondary" style="padding: 8px 16px; cursor: pointer;">
+                    Cancelar
+                </button>
+                <button type="submit" class="button button-primary" style="padding: 8px 16px; cursor: pointer;">
+                    Confirmar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
     function toggleNotifications() {
         var dropdown = document.getElementById("notif-dropdown");
@@ -144,6 +192,17 @@
         } else {
             dropdown.style.display = "none";
         }
+    }
+
+    function openPinModal(transactionId) {
+        var form = document.getElementById("approveForm");
+        form.action = "/pix/transaction/" + transactionId + "/approve";
+        document.getElementById("modalPin").value = "";
+        document.getElementById("pinModal").style.display = "flex";
+    }
+
+    function closePinModal() {
+        document.getElementById("pinModal").style.display = "none";
     }
 </script>
 

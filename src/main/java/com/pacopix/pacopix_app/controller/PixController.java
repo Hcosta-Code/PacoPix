@@ -1,23 +1,23 @@
 package com.pacopix.pacopix_app.controller;
 
-import com.pacopix.pacopix_app.entity.PixTransaction;
-import com.pacopix.pacopix_app.service.PixService;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.format.annotation.DateTimeFormat;
-import java.time.LocalDate;
-import java.util.List;
 import com.pacopix.pacopix_app.dto.pix.PixTransactionResponse;
-
 import com.pacopix.pacopix_app.entity.Account;
 import com.pacopix.pacopix_app.entity.PixKey;
-import com.pacopix.pacopix_app.service.AccountService;
+import com.pacopix.pacopix_app.entity.PixTransaction;
+import com.pacopix.pacopix_app.enums.AccountStatus;
+import com.pacopix.pacopix_app.enums.TransactionStatus;
 import com.pacopix.pacopix_app.repository.NotificationRepository;
-import org.springframework.ui.Model;
+import com.pacopix.pacopix_app.service.AccountService;
 import com.pacopix.pacopix_app.service.PixService;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 
 @Controller
 @RequestMapping("/pix")
@@ -27,7 +27,9 @@ public class PixController {
     private final AccountService accountService;
     private final NotificationRepository notificationRepository;
 
-    public PixController(PixService pixService, AccountService accountService, NotificationRepository notificationRepository){
+    public PixController(PixService pixService,
+                         AccountService accountService,
+                         NotificationRepository notificationRepository) {
         this.pixService = pixService;
         this.accountService = accountService;
         this.notificationRepository = notificationRepository;
@@ -43,31 +45,67 @@ public class PixController {
     public String transfer(
             @RequestParam Long sourceAccountId,
             @RequestParam String destinationKey,
-            @RequestParam java.math.BigDecimal amount,
+            @RequestParam BigDecimal amount,
             RedirectAttributes redirectAttributes) {
 
         try {
+            PixTransaction transaction = pixService.transferPix(sourceAccountId, destinationKey, amount);
 
-            pixService.transferPix(
-                    sourceAccountId,
-                    destinationKey,
-                    amount
-            );
-
-            redirectAttributes.addFlashAttribute(
-                    "success",
-                    "PIX realizado com sucesso."
-            );
+            if (transaction.getStatus() == TransactionStatus.PENDING) {
+                Account sourceAccount = accountService.findMyAccount(sourceAccountId);
+                if (sourceAccount.getStatus() == AccountStatus.BLOCKED) {
+                    redirectAttributes.addFlashAttribute(
+                            "error",
+                            "Transação de R$ " + amount + " mantida em análise (valor acima de R$ 14.000,00). Sua conta foi bloqueada para novas transferências."
+                    );
+                } else {
+                    redirectAttributes.addFlashAttribute(
+                            "error",
+                            "Transação de R$ " + amount + " mantida pendente de aprovação (valor acima de R$ 10.000,00)."
+                    );
+                }
+            } else {
+                redirectAttributes.addFlashAttribute("success", "PIX realizado com sucesso.");
+            }
 
         } catch (RuntimeException e) {
-
-            redirectAttributes.addFlashAttribute(
-                    "error",
-                    e.getMessage()
-            );
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
 
         return "redirect:/pix/transaction/list?accountId=" + sourceAccountId;
+    }
+
+    @PostMapping("/transaction/{id}/unblock-account")
+    public String unblockAccount(
+            @PathVariable Long id,
+            @RequestParam Long accountId,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            pixService.desbloquearContaPorTransacao(id, accountId);
+            redirectAttributes.addFlashAttribute("success", "Conta desbloqueada com sucesso. A transação continua pendente.");
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+
+        return "redirect:/pix/transaction/list?accountId=" + accountId;
+    }
+
+    @PostMapping("/transaction/{id}/approve")
+    public String approveTransaction(
+            @PathVariable Long id,
+            @RequestParam Long accountId,
+            @RequestParam String pin,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            pixService.aprovarTransacaoPendente(id, accountId, pin);
+            redirectAttributes.addFlashAttribute("success", "Transação aprovada e concluída com sucesso.");
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+
+        return "redirect:/pix/transaction/list?accountId=" + accountId;
     }
 
     @PostMapping("/transaction/{id}/cancel")
@@ -77,20 +115,10 @@ public class PixController {
             RedirectAttributes redirectAttributes) {
 
         try {
-
             pixService.cancelTransaction(id, accountId);
-
-            redirectAttributes.addFlashAttribute(
-                    "success",
-                    "Transação cancelada com sucesso."
-            );
-
+            redirectAttributes.addFlashAttribute("success", "Transação cancelada com sucesso.");
         } catch (RuntimeException e) {
-
-            redirectAttributes.addFlashAttribute(
-                    "error",
-                    e.getMessage()
-            );
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
 
         return "redirect:/pix/transaction/list?accountId=" + accountId;
@@ -102,42 +130,25 @@ public class PixController {
             Model model) {
 
         Account account = accountService.findMyAccount(accountId);
-
         model.addAttribute("account", account);
-
-        model.addAttribute(
-                "transactions",
-                pixService.listTransactionsByAccount(accountId)
-        );
-
-        model.addAttribute(
-                "notifications",
-                notificationRepository.findByAccountIdOrderByCreatedAtDesc(accountId)
-        );
+        model.addAttribute("transactions", pixService.listTransactionsByAccount(accountId));
+        model.addAttribute("notifications", notificationRepository.findByAccountIdOrderByCreatedAtDesc(accountId));
 
         return "pix/transactions";
     }
+
     @GetMapping("/report")
     public String transactionReport(
             @RequestParam Long accountId,
-            @RequestParam(required = false) java.time.LocalDate startDate,
-            @RequestParam(required = false) java.time.LocalDate endDate,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate,
             Model model) {
 
         Account account = accountService.findMyAccount(accountId);
-
         model.addAttribute("account", account);
 
         if (startDate != null && endDate != null) {
-            model.addAttribute(
-                    "report",
-                    pixService.generateTransactionReport(
-                            accountId,
-                            startDate,
-                            endDate
-                    )
-            );
-
+            model.addAttribute("report", pixService.generateTransactionReport(accountId, startDate, endDate));
             model.addAttribute("startDate", startDate);
             model.addAttribute("endDate", endDate);
         }
@@ -155,10 +166,9 @@ public class PixController {
         Account account = accountService.findMyAccount(accountId);
         model.addAttribute("account", account);
 
-        List<PixTransactionResponse> transacoesFiltradas =
-                pixService.filtrarTransacoesPorData(dataInicio, dataFim);
-
+        List<PixTransactionResponse> transacoesFiltradas = pixService.filtrarTransacoesPorData(dataInicio, dataFim);
         model.addAttribute("transactions", transacoesFiltradas);
+        model.addAttribute("notifications", notificationRepository.findByAccountIdOrderByCreatedAtDesc(accountId));
 
         return "pix/transactions";
     }
