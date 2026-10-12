@@ -8,6 +8,7 @@ import com.pacopix.pacopix_app.enums.AccountStatus;
 import com.pacopix.pacopix_app.enums.TransactionStatus;
 import com.pacopix.pacopix_app.repository.NotificationRepository;
 import com.pacopix.pacopix_app.service.AccountService;
+import com.pacopix.pacopix_app.service.ContactService;
 import com.pacopix.pacopix_app.service.PixService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
@@ -26,13 +27,16 @@ public class PixController {
     private final PixService pixService;
     private final AccountService accountService;
     private final NotificationRepository notificationRepository;
+    private final ContactService contactService;
 
     public PixController(PixService pixService,
                          AccountService accountService,
-                         NotificationRepository notificationRepository) {
+                         NotificationRepository notificationRepository,
+                         ContactService contactService) {
         this.pixService = pixService;
         this.accountService = accountService;
         this.notificationRepository = notificationRepository;
+        this.contactService = contactService;
     }
 
     @PostMapping("/keys/random/{accountId}")
@@ -46,10 +50,19 @@ public class PixController {
             @RequestParam Long sourceAccountId,
             @RequestParam String destinationKey,
             @RequestParam BigDecimal amount,
+            @RequestParam(required = false, defaultValue = "false") boolean saveAsContact,
             RedirectAttributes redirectAttributes) {
 
         try {
             PixTransaction transaction = pixService.transferPix(sourceAccountId, destinationKey, amount);
+
+            if (saveAsContact) {
+                try {
+                    Account sourceAccount = accountService.findMyAccount(sourceAccountId);
+                    contactService.salvarContatoPorChave(sourceAccount, destinationKey);
+                } catch (RuntimeException ignored) {
+                }
+            }
 
             if (transaction.getStatus() == TransactionStatus.PENDING) {
                 Account sourceAccount = accountService.findMyAccount(sourceAccountId);
@@ -108,6 +121,53 @@ public class PixController {
         return "redirect:/pix/transaction/list?accountId=" + accountId;
     }
 
+    @PostMapping("/contacts/save")
+    public String saveContact(
+            @RequestParam Long accountId,
+            @RequestParam String pixKeyValue,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            Account account = accountService.findMyAccount(accountId);
+            contactService.salvarContatoPorChave(account, pixKeyValue);
+
+            redirectAttributes.addFlashAttribute(
+                    "success",
+                    "Contato salvo com sucesso."
+            );
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    e.getMessage()
+            );
+        }
+
+        return "redirect:/pix/transaction/list?accountId=" + accountId;
+    }
+
+    @PostMapping("/contacts/{id}/delete")
+    public String deleteContact(
+            @PathVariable Long id,
+            @RequestParam Long accountId,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            contactService.deletarContato(id, accountId);
+
+            redirectAttributes.addFlashAttribute(
+                    "success",
+                    "Contato removido com sucesso."
+            );
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    e.getMessage()
+            );
+        }
+
+        return "redirect:/pix/transaction/list?accountId=" + accountId;
+    }
+
     @PostMapping("/transaction/{id}/cancel")
     public String cancelTransaction(
             @PathVariable Long id,
@@ -133,6 +193,7 @@ public class PixController {
         model.addAttribute("account", account);
         model.addAttribute("transactions", pixService.listTransactionsByAccount(accountId));
         model.addAttribute("notifications", notificationRepository.findByAccountIdOrderByCreatedAtDesc(accountId));
+        model.addAttribute("contacts", contactService.listarContatosPorConta(accountId));
 
         return "pix/transactions";
     }
@@ -169,6 +230,7 @@ public class PixController {
         List<PixTransactionResponse> transacoesFiltradas = pixService.filtrarTransacoesPorData(dataInicio, dataFim);
         model.addAttribute("transactions", transacoesFiltradas);
         model.addAttribute("notifications", notificationRepository.findByAccountIdOrderByCreatedAtDesc(accountId));
+        model.addAttribute("contacts", contactService.listarContatosPorConta(accountId));
 
         return "pix/transactions";
     }
