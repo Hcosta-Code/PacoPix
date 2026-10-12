@@ -56,6 +56,19 @@
                         name="sourceAccountId"
                         th:value="${selectedAccount.id}">
 
+                <div class="form-group" th:if="${contacts != null and not #lists.isEmpty(contacts)}">
+                    <label for="contactSelect">
+                        Selecione um Contato Salvo
+                    </label>
+                    <select id="contactSelect" class="form-control" onchange="fillDestinationKey(this)">
+                        <option value="">-- Selecionar da lista de contatos --</option>
+                        <option th:each="contact : ${contacts}"
+                                th:value="${contact.pixKeyValue}"
+                                th:text="${contact.name}">
+                        </option>
+                    </select>
+                </div>
+
                 <div class="form-group">
                     <label for="destinationKey">
                         Chave PIX
@@ -69,6 +82,18 @@
                             placeholder="CPF, e-mail, telefone ou chave aleatória"
                             autocomplete="off"
                             required>
+
+                    <div style="display: flex; align-items: center; justify-content: flex-start; gap: 8px; margin-top: 10px; text-align: left;">
+                        <input
+                                type="checkbox"
+                                id="saveAsContact"
+                                name="saveAsContact"
+                                value="true"
+                                style="width: 16px; height: 16px; margin: 0; cursor: pointer; flex-shrink: 0;">
+                        <label for="saveAsContact" style="margin: 0; font-size: 14px; color: #555; font-weight: normal; cursor: pointer; text-align: left;">
+                            Salvar como contato favorito
+                        </label>
+                    </div>
                 </div>
 
                 <div class="form-group">
@@ -116,6 +141,15 @@
     </a>
 
 </div>
+
+<script>
+    function fillDestinationKey(selectElement) {
+        var selectedKey = selectElement.value;
+        if (selectedKey) {
+            document.getElementById("destinationKey").value = selectedKey;
+        }
+    }
+</script>
 
 </body>
 </html>

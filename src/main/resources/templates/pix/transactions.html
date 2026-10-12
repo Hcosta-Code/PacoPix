@@ -48,6 +48,68 @@
         </div>
     </header>
 
+    <div th:if="${success}" class="message success-message" style="margin-bottom: 20px;">
+        <span th:text="${success}"></span>
+    </div>
+
+    <div th:if="${error}" class="message error-message" style="margin-bottom: 20px;">
+        <span th:text="${error}"></span>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+            <h2>Meus Contatos</h2>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/pix/contacts/save}" method="post" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 20px;">
+                <input type="hidden" name="accountId" th:value="${account.id}" />
+
+                <div style="display: flex; flex-direction: column; flex: 1; min-width: 250px;">
+                    <label for="pixKeyValue" style="margin-bottom: 5px; font-weight: 500; color: #555;">Chave PIX:</label>
+                    <input type="text" id="pixKeyValue" name="pixKeyValue" required placeholder="Informe a chave PIX a ser salva"
+                           style="padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; font-size: 14px;">
+                </div>
+
+                <button type="submit" class="button" style="padding: 9px 20px; cursor: pointer;">
+                    Salvar Contato
+                </button>
+            </form>
+
+            <div th:if="${contacts != null and not #lists.isEmpty(contacts)}" class="table-container">
+                <table class="transaction-table">
+                    <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Chave PIX</th>
+                        <th>Tipo</th>
+                        <th>Ação</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${contacts}">
+                        <td th:text="${c.name}"></td>
+                        <td th:text="${c.pixKeyValue}"></td>
+                        <td th:text="${c.pixKeyType}"></td>
+                        <td>
+                            <form th:action="@{/pix/contacts/{id}/delete(id=${c.id})}" method="post">
+                                <input type="hidden" name="accountId" th:value="${account.id}" />
+                                <button type="submit" class="button button-danger button-small"
+                                        onclick="return confirm('Deseja realmente remover este contato?');">
+                                    Excluir
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:if="${contacts == null or #lists.isEmpty(contacts)}" class="empty-state">
+                <p style="margin: 0; color: #666;">Nenhum contato salvo para esta conta.</p>
+            </div>
+        </div>
+    </div>
+
     <div class="card" style="margin-bottom: 20px;">
         <div class="card-header">
             <h2>Filtrar por Data</h2>
@@ -73,14 +135,6 @@
                 </button>
             </form>
         </div>
-    </div>
-
-    <div th:if="${success}" class="message success-message">
-        <span th:text="${success}"></span>
-    </div>
-
-    <div th:if="${error}" class="message error-message">
-        <span th:text="${error}"></span>
     </div>
 
     <div class="card">
