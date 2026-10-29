@@ -47,10 +47,15 @@ public class PixController {
             @RequestParam Long sourceAccountId,
             @RequestParam String destinationKey,
             @RequestParam BigDecimal amount,
+            @RequestParam String transactionPin,
             @RequestParam(required = false, defaultValue = "false") boolean saveAsContact,
             RedirectAttributes redirectAttributes) {
 
         try {
+            if (!accountService.verifyTransactionPin(sourceAccountId, transactionPin)) {
+                throw new RuntimeException("PIN de transação inválido.");
+            }
+
             pixService.transferPix(
                     sourceAccountId,
                     destinationKey,
