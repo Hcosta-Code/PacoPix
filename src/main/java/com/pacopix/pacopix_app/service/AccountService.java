@@ -143,6 +143,15 @@ public class AccountService {
         return account;
     }
 
+    public boolean verifyTransactionPin(Long accountId, String pin) {
+        if (pin == null || pin.isBlank()) {
+            return false;
+        }
+
+        Account account = findMyAccount(accountId);
+        return passwordEncoder.matches(pin, account.getTransactionPinHash());
+    }
+
     @Transactional
     public void closeAccount(Long accountId) {
 
