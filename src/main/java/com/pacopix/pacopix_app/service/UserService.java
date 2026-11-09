@@ -24,20 +24,29 @@ public class UserService {
     private final AccountRepository accountRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PixKeyService pixKeyService;
 
     public UserService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
                        PixKeyRepository pixKeyRepository,
-                       AccountRepository accountRepository) {
+                       AccountRepository accountRepository,
+                       PixKeyService pixKeyService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.pixKeyRepository = pixKeyRepository;
         this.accountRepository = accountRepository;
+        this.pixKeyService = pixKeyService;
     }
 
     public UserResponse createUser(CreateUserRequest request) {
+        if (!pixKeyService.validationKey(request.email())) {
+            throw new IllegalArgumentException("Email inválido.");
+        }
+        if (!pixKeyService.validationKey(request.cpf())) {
+            throw new IllegalArgumentException("CPF inválido.");
+        }
         if(userRepository.existsByEmail(request.email())) {
-            throw new IllegalArgumentException("Email already exists");
+            throw new IllegalArgumentException("Email já cadastrado.");
         }
         String passwordHash = passwordEncoder.encode(request.password());
         User user = new User(
