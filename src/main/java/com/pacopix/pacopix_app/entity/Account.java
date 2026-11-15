@@ -30,6 +30,9 @@ public class Account {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal balance = BigDecimal.ZERO;
 
+    @Column(name = "daily_pix_limit", nullable = false, precision = 19, scale = 2)
+    private BigDecimal dailyPixLimit = new BigDecimal("20000.00");
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
