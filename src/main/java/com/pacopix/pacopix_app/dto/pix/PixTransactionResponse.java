@@ -12,17 +12,36 @@ public record PixTransactionResponse(
         Long sourceAccountId,
         String sourceAccountNumber,
         Long destinationAccountId,
-        String destinationAccountNumber) {
-            public static PixTransactionResponse fromEntity(PixTransaction transaction) {
-                return new PixTransactionResponse (
-                    transaction.getId(),
-                    transaction.getAmount(),
-                    transaction.getCreatedAt(),
-                    transaction.getStatus(),
-                    transaction.getSourceAccount().getId(),
-                    transaction.getSourceAccount().getAccountNumber(),
-                    transaction.getDestinationAccount().getId(),
-                    transaction.getDestinationAccount().getAccountNumber()
-                );
-            }
-        }
+        String destinationAccountNumber,
+        Double latitude,
+        Double longitude,
+        String locationDescription) {
+
+    public PixTransactionResponse(
+            Long id,
+            BigDecimal amount,
+            LocalDateTime createdAt,
+            TransactionStatus status,
+            Long sourceAccountId,
+            String sourceAccountNumber,
+            Long destinationAccountId,
+            String destinationAccountNumber) {
+        this(id, amount, createdAt, status, sourceAccountId, sourceAccountNumber, destinationAccountId, destinationAccountNumber, null, null, null);
+    }
+
+    public static PixTransactionResponse fromEntity(PixTransaction transaction) {
+        return new PixTransactionResponse(
+                transaction.getId(),
+                transaction.getAmount(),
+                transaction.getCreatedAt(),
+                transaction.getStatus(),
+                transaction.getSourceAccount().getId(),
+                transaction.getSourceAccount().getAccountNumber(),
+                transaction.getDestinationAccount().getId(),
+                transaction.getDestinationAccount().getAccountNumber(),
+                transaction.getLatitude(),
+                transaction.getLongitude(),
+                transaction.getLocationDescription()
+        );
+    }
+}

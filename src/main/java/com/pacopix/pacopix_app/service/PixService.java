@@ -55,7 +55,9 @@ public class PixService {
         Optional<PixKey> existingKey = pixKeyRepository.findByAccountIdAndType(accountId, PixKeyType.RANDOM);
 
         if(existingKey.isPresent()){
-            throw new RuntimeException("A conta já possui uma chave PIX aleatória.");
+            PixKey pixKey = existingKey.get();
+            pixKey.setKey(UUID.randomUUID().toString());
+            return pixKeyRepository.save(pixKey);
         }
 
         String key = UUID.randomUUID().toString();
@@ -69,7 +71,20 @@ public class PixService {
     }
 
     @Transactional
-    public PixTransaction transferPix(Long sourceAccountId, String destinationKey, BigDecimal amount){
+    public PixTransaction transferPix(Long sourceAccountId, String destinationKey, BigDecimal amount) {
+        return transferPix(sourceAccountId, destinationKey, amount, null, null, null);
+    }
+
+    @Transactional
+    public PixTransaction transferPix(Long sourceAccountId, String destinationKey, BigDecimal amount,
+                                      Double latitude, Double longitude, String locationDescription) {
+        if (latitude != null && (latitude < -90.0 || latitude > 90.0)) {
+            throw new RuntimeException("Latitude inválida.");
+        }
+        if (longitude != null && (longitude < -180.0 || longitude > 180.0)) {
+            throw new RuntimeException("Longitude inválida.");
+        }
+
         Account sourceAccount = accountRepository.findById(sourceAccountId)
                 .orElseThrow(()-> new RuntimeException("Conta não encontrada."));
 
@@ -82,6 +97,26 @@ public class PixService {
 
         if(amount.compareTo(BigDecimal.ZERO) <= 0){
             throw new RuntimeException("O valor deve ser maior que zero.");
+        }
+
+        LocalDate today = LocalDate.now();
+        BigDecimal amountSentToday = pixTransactionRepository
+                .findBySourceAccount_IdAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
+                        sourceAccountId,
+                        today.atStartOfDay(),
+                        today.plusDays(1).atStartOfDay()
+                )
+                .stream()
+                .filter(existing -> existing.getStatus() == TransactionStatus.COMPLETED
+                        || existing.getStatus() == TransactionStatus.PENDING)
+                .map(PixTransaction::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        if (amountSentToday.add(amount).compareTo(sourceAccount.getDailyPixLimit()) > 0) {
+            throw new RuntimeException(
+                    "O limite diário de transferências é R$ " + sourceAccount.getDailyPixLimit()
+                            + ". Já foram utilizados R$ " + amountSentToday + " hoje."
+            );
         }
 
         if(sourceAccount.getBalance().compareTo(amount) < 0){
@@ -103,6 +138,9 @@ public class PixService {
         transaction.setDestinationAccount(destinationAccount);
         transaction.setSourceAccount(sourceAccount);
         transaction.setCreatedAt(LocalDateTime.now());
+        transaction.setLatitude(latitude);
+        transaction.setLongitude(longitude);
+        transaction.setLocationDescription(locationDescription);
 
         if (amount.compareTo(new BigDecimal("10000.00")) > 0) {
             transaction.setStatus(TransactionStatus.PENDING);

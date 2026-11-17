@@ -56,6 +56,10 @@
                         name="sourceAccountId"
                         th:value="${selectedAccount.id}">
 
+                <input type="hidden" id="latitude" name="latitude">
+                <input type="hidden" id="longitude" name="longitude">
+                <input type="hidden" id="locationDescription" name="locationDescription">
+
                 <div class="form-group" th:if="${contacts != null and not #lists.isEmpty(contacts)}">
                     <label for="contactSelect">
                         Selecione um Contato Salvo
@@ -162,6 +166,25 @@
             document.getElementById("destinationKey").value = selectedKey;
         }
     }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        if ("geolocation" in navigator) {
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    var latEl = document.getElementById("latitude");
+                    var lonEl = document.getElementById("longitude");
+                    if (latEl && lonEl) {
+                        latEl.value = position.coords.latitude;
+                        lonEl.value = position.coords.longitude;
+                    }
+                },
+                function (error) {
+                    console.info("Geolocalização não capturada: " + error.message);
+                },
+                { timeout: 5000, maximumAge: 60000 }
+            );
+        }
+    });
 </script>
 
 </body>

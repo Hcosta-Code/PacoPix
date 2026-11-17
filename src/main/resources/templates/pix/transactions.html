@@ -157,6 +157,7 @@
                         <th>Data e hora</th>
                         <th>Status</th>
                         <th>Outra conta</th>
+                        <th>Localização</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -199,6 +200,14 @@
                             </div>
                         </td>
                         <td th:text="${transaction.sourceAccountId == account.id ? transaction.destinationAccountNumber : transaction.sourceAccountNumber}"></td>
+                        <td>
+                            <span th:if="${transaction.locationDescription != null and !transaction.locationDescription.isEmpty()}"
+                                  th:text="${transaction.locationDescription}"></span>
+                            <span th:if="${(transaction.locationDescription == null or transaction.locationDescription.isEmpty()) and transaction.latitude != null and transaction.longitude != null}"
+                                  th:text="${#numbers.formatDecimal(transaction.latitude, 1, 4)} + ', ' + ${#numbers.formatDecimal(transaction.longitude, 1, 4)}"></span>
+                            <span th:if="${transaction.locationDescription == null and transaction.latitude == null}"
+                                  style="color: #999;">-</span>
+                        </td>
                     </tr>
                     </tbody>
                 </table>

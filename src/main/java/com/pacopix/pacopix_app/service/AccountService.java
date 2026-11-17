@@ -15,6 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.math.BigDecimal;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
@@ -150,6 +151,16 @@ public class AccountService {
 
         Account account = findMyAccount(accountId);
         return passwordEncoder.matches(pin, account.getTransactionPinHash());
+    }
+
+    public Account updateDailyPixLimit(Long accountId, BigDecimal dailyPixLimit) {
+        if (dailyPixLimit == null || dailyPixLimit.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("O limite diário deve ser maior que zero.");
+        }
+
+        Account account = findMyAccount(accountId);
+        account.setDailyPixLimit(dailyPixLimit);
+        return accountRepository.save(account);
     }
 
     @Transactional
