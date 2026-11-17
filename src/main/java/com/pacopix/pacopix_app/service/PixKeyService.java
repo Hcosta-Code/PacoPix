@@ -47,6 +47,10 @@ public class PixKeyService {
 
     public boolean validationKey(String key) {
 
+        if (key == null || key.isBlank()) {
+            return false;
+        }
+
         PixKeyType type = identifyType(key);
 
         return switch (type) {
@@ -73,11 +77,43 @@ public class PixKeyService {
         pixKeyRepository.delete(pixKey);
     }
 
+    public PixKey alterarChave(Long id, Long accountId, String newKey) {
+        newKey = newKey == null ? null : newKey.trim();
+        if (!validationKey(newKey)) {
+            throw new RuntimeException("Chave PIX inválida.");
+        }
+
+        PixKey pixKey = pixKeyRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Chave PIX não encontrada."));
+
+        if (!pixKey.getAccount().getId().equals(accountId)) {
+            throw new RuntimeException("Essa chave não pertence à conta.");
+        }
+
+        if (pixKey.getType() == PixKeyType.RANDOM) {
+            throw new RuntimeException("Chaves aleatórias não podem ser editadas. Gere uma nova chave.");
+        }
+
+        pixKeyRepository.findByKey(newKey)
+                .filter(existing -> !existing.getId().equals(id))
+                .ifPresent(existing -> {
+                    throw new RuntimeException("Chave PIX já cadastrada.");
+                });
+
+        pixKey.setKey(newKey);
+        pixKey.setType(identifyType(newKey));
+        return pixKeyRepository.save(pixKey);
+    }
+
     private String removeNonNumericCharacters(String value) {
         return value.replaceAll("\\D", "");
     }
 
     private PixKeyType identifyType(String key) {
+
+        if (key.matches("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")) {
+            return PixKeyType.RANDOM;
+        }
 
         if (validateEmail(key)) {
             return PixKeyType.EMAIL;

@@ -65,6 +65,23 @@ public class PixKeyController {
         return "redirect:/pix/keys?accountId=" + accountId;
     }
 
+    @PostMapping("/update")
+    public String alterarChave(
+            @RequestParam Long id,
+            @RequestParam Long accountId,
+            @RequestParam String chave,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            pixKeyService.alterarChave(id, accountId, chave);
+            redirectAttributes.addFlashAttribute("success", "Chave PIX alterada com sucesso!");
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+
+        return "redirect:/pix/keys?accountId=" + accountId;
+    }
+
     @PostMapping("/random/{accountId}")
     public String gerarChaveAleatoria(
             @PathVariable Long accountId,

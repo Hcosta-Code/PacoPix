@@ -55,7 +55,9 @@ public class PixService {
         Optional<PixKey> existingKey = pixKeyRepository.findByAccountIdAndType(accountId, PixKeyType.RANDOM);
 
         if(existingKey.isPresent()){
-            throw new RuntimeException("A conta já possui uma chave PIX aleatória.");
+            PixKey pixKey = existingKey.get();
+            pixKey.setKey(UUID.randomUUID().toString());
+            return pixKeyRepository.save(pixKey);
         }
 
         String key = UUID.randomUUID().toString();
@@ -82,6 +84,26 @@ public class PixService {
 
         if(amount.compareTo(BigDecimal.ZERO) <= 0){
             throw new RuntimeException("O valor deve ser maior que zero.");
+        }
+
+        LocalDate today = LocalDate.now();
+        BigDecimal amountSentToday = pixTransactionRepository
+                .findBySourceAccount_IdAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
+                        sourceAccountId,
+                        today.atStartOfDay(),
+                        today.plusDays(1).atStartOfDay()
+                )
+                .stream()
+                .filter(existing -> existing.getStatus() == TransactionStatus.COMPLETED
+                        || existing.getStatus() == TransactionStatus.PENDING)
+                .map(PixTransaction::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        if (amountSentToday.add(amount).compareTo(sourceAccount.getDailyPixLimit()) > 0) {
+            throw new RuntimeException(
+                    "O limite diário de transferências é R$ " + sourceAccount.getDailyPixLimit()
+                            + ". Já foram utilizados R$ " + amountSentToday + " hoje."
+            );
         }
 
         if(sourceAccount.getBalance().compareTo(amount) < 0){

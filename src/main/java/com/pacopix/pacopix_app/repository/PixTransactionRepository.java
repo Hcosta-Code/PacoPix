@@ -10,5 +10,11 @@ import java.time.LocalDateTime;
 public interface PixTransactionRepository extends JpaRepository<PixTransaction,Long> {
     List<PixTransaction>findBySourceAccount_IdOrDestinationAccount_IdOrderByCreatedAtDesc (Long sourceAccountId, Long destinationAccountId);
 
+    List<PixTransaction> findBySourceAccount_IdAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
+            Long sourceAccountId,
+            LocalDateTime start,
+            LocalDateTime end
+    );
+
     List<PixTransaction> findByCreatedAtBetween(LocalDateTime dataInicio, LocalDateTime dataFim);
 }
