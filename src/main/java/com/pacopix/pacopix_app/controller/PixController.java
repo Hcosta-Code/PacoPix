@@ -52,6 +52,9 @@ public class PixController {
             @RequestParam BigDecimal amount,
             @RequestParam String transactionPin,
             @RequestParam(required = false, defaultValue = "false") boolean saveAsContact,
+            @RequestParam(required = false) Double latitude,
+            @RequestParam(required = false) Double longitude,
+            @RequestParam(required = false) String locationDescription,
             RedirectAttributes redirectAttributes) {
 
         try {
@@ -62,7 +65,10 @@ public class PixController {
             PixTransaction transaction = pixService.transferPix(
                     sourceAccountId,
                     destinationKey,
-                    amount
+                    amount,
+                    latitude,
+                    longitude,
+                    locationDescription
             );
 
             if (saveAsContact) {
