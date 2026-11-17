@@ -1,0 +1,4 @@
+ALTER TABLE pix_transactions
+ADD COLUMN latitude DOUBLE PRECISION,
+ADD COLUMN longitude DOUBLE PRECISION,
+ADD COLUMN location_description VARCHAR(255);

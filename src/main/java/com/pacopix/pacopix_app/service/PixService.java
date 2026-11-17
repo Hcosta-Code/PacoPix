@@ -69,7 +69,20 @@ public class PixService {
     }
 
     @Transactional
-    public PixTransaction transferPix(Long sourceAccountId, String destinationKey, BigDecimal amount){
+    public PixTransaction transferPix(Long sourceAccountId, String destinationKey, BigDecimal amount) {
+        return transferPix(sourceAccountId, destinationKey, amount, null, null, null);
+    }
+
+    @Transactional
+    public PixTransaction transferPix(Long sourceAccountId, String destinationKey, BigDecimal amount,
+                                      Double latitude, Double longitude, String locationDescription) {
+        if (latitude != null && (latitude < -90.0 || latitude > 90.0)) {
+            throw new RuntimeException("Latitude inválida.");
+        }
+        if (longitude != null && (longitude < -180.0 || longitude > 180.0)) {
+            throw new RuntimeException("Longitude inválida.");
+        }
+
         Account sourceAccount = accountRepository.findById(sourceAccountId)
                 .orElseThrow(()-> new RuntimeException("Conta não encontrada."));
 
@@ -103,6 +116,9 @@ public class PixService {
         transaction.setDestinationAccount(destinationAccount);
         transaction.setSourceAccount(sourceAccount);
         transaction.setCreatedAt(LocalDateTime.now());
+        transaction.setLatitude(latitude);
+        transaction.setLongitude(longitude);
+        transaction.setLocationDescription(locationDescription);
 
         if (amount.compareTo(new BigDecimal("10000.00")) > 0) {
             transaction.setStatus(TransactionStatus.PENDING);

@@ -11,4 +11,7 @@ public class PixTransferRequest {
     private Long sourceAccountId;
     private String destinationKey;
     private BigDecimal amount;
+    private Double latitude;
+    private Double longitude;
+    private String locationDescription;
 }
