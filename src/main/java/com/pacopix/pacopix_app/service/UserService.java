@@ -24,27 +24,47 @@ public class UserService {
     private final AccountRepository accountRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PixKeyService pixKeyService;
 
     public UserService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
                        PixKeyRepository pixKeyRepository,
-                       AccountRepository accountRepository) {
+                       AccountRepository accountRepository,
+                       PixKeyService pixKeyService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.pixKeyRepository = pixKeyRepository;
         this.accountRepository = accountRepository;
+        this.pixKeyService = pixKeyService;
     }
 
     public UserResponse createUser(CreateUserRequest request) {
+        if (request.password() == null || !request.password().equals(request.passwordConfirmation())) {
+            throw new IllegalArgumentException("As senhas não coincidem.");
+        }
+        if (!pixKeyService.validationKey(request.email())) {
+            throw new IllegalArgumentException("Email inválido.");
+        }
+        if (!pixKeyService.validationKey(request.cpf())) {
+            throw new IllegalArgumentException("CPF inválido.");
+        }
+        if (request.phone() == null || !request.phone().matches("^\\+[1-9]\\d{7,14}$")) {
+            throw new IllegalArgumentException("Telefone inválido. Use o formato internacional, como +5511999999999.");
+        }
+        String cpf = request.cpf().replaceAll("\\D", "");
+        if (userRepository.existsByCpf(cpf)) {
+            throw new IllegalArgumentException("CPF já cadastrado.");
+        }
         if(userRepository.existsByEmail(request.email())) {
-            throw new IllegalArgumentException("Email already exists");
+            throw new IllegalArgumentException("Email já cadastrado.");
         }
         String passwordHash = passwordEncoder.encode(request.password());
         User user = new User(
                 request.name(),
                 request.email(),
-                request.cpf(),
-                passwordHash
+                cpf,
+                passwordHash,
+                request.phone()
         );
 
         User savedUser = userRepository.save(user);
@@ -73,7 +93,15 @@ public class UserService {
 
         user.setName(request.name());
         user.setEmail(request.email());
-        user.setPasswordHash(passwordEncoder.encode(request.password()));
+        if (request.phone() != null && !request.phone().isBlank()) {
+            if (!request.phone().matches("^\\+[1-9]\\d{7,14}$")) {
+                throw new IllegalArgumentException("Telefone inválido. Use o formato internacional, como +5511999999999.");
+            }
+            user.setPhone(request.phone());
+        }
+        if (request.password() != null && !request.password().isBlank()) {
+            user.setPasswordHash(passwordEncoder.encode(request.password()));
+        }
 
         User updatedUser = userRepository.save(user);
 
