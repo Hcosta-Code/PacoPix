@@ -8,11 +8,9 @@ COPY pom.xml .
 
 RUN chmod +x mvnw
 
-RUN ./mvnw dependency:go-offline
-
 COPY src src
 
-RUN ./mvnw clean package -DskipTests
+RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -Dmaven.test.skip=true clean package
 
 EXPOSE 8080
 

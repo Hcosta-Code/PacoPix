@@ -61,13 +61,19 @@ private final UserService userService;
     @PostMapping("/profile/edit")
     public String updateProfile(
             Authentication authentication,
-            @ModelAttribute UpdateUserRequest request) {
+            @ModelAttribute UpdateUserRequest request,
+            RedirectAttributes redirectAttributes) {
 
         String email = authentication.getName();
 
         UserResponse user = userService.findByEmail(email);
 
-        userService.updateUser(user.id(), request);
+        try {
+            userService.updateUser(user.id(), request);
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/profile/edit";
+        }
 
         return "redirect:/dashboard";
     }
