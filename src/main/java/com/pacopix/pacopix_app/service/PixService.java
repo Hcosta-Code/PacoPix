@@ -11,6 +11,7 @@ import com.pacopix.pacopix_app.enums.TransactionStatus;
 import com.pacopix.pacopix_app.repository.AccountRepository;
 import com.pacopix.pacopix_app.repository.PixKeyRepository;
 import com.pacopix.pacopix_app.repository.PixTransactionRepository;
+import io.micrometer.core.instrument.Counter;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,21 +31,24 @@ public class PixService {
     private final PixTransactionRepository pixTransactionRepository;
     private final NotificationService notificationService;
     private final PasswordEncoder passwordEncoder;
-    private final ActivityHistoryService activityHistoryService;
 
+    private final ActivityHistoryService activityHistoryService;
+    private final Counter pixTransfersCounter;
     public PixService(AccountRepository accountRepository,
                       PixKeyRepository pixKeyRepository,
                       PixTransactionRepository pixTransactionRepository,
                       NotificationService notificationService,
                       PasswordEncoder passwordEncoder,
-                      ActivityHistoryService activityHistoryService) {
+                      ActivityHistoryService activityHistoryService,
+                      Counter pixTransfersCounter) {
         this.accountRepository = accountRepository;
         this.pixKeyRepository = pixKeyRepository;
         this.pixTransactionRepository = pixTransactionRepository;
         this.notificationService = notificationService;
         this.passwordEncoder = passwordEncoder;
         this.activityHistoryService = activityHistoryService;
-    }
+        this.pixTransfersCounter = pixTransfersCounter;
+        }
 
     public PixKey generateRandomKey(Long accountId){
         Account account = accountRepository.findById(accountId)
@@ -163,7 +167,6 @@ public class PixService {
 
         if (savedTransaction.getStatus() == TransactionStatus.COMPLETED) {
             notificationService.notificarUsuarioTransacao(savedTransaction);
-
             activityHistoryService.registrarAtividade(
                     sourceAccount.getUser().getEmail(),
                     "PIX_SENT",
@@ -175,6 +178,8 @@ public class PixService {
                     "PIX_RECEIVED",
                     "Você recebeu R$ " + amount + " via Pix."
             );
+
+            pixTransfersCounter.increment();
         }
 
         return savedTransaction;
@@ -246,6 +251,7 @@ public class PixService {
         PixTransaction savedTransaction = pixTransactionRepository.save(transaction);
 
         notificationService.notificarUsuarioTransacao(savedTransaction);
+        pixTransfersCounter.increment();
 
         activityHistoryService.registrarAtividade(
                 sourceAccount.getUser().getEmail(),
