@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minhas contas - PacoPix</title>
+    <title>Minhas contas - PaçoPix</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
@@ -12,9 +12,11 @@
 
 <div class="page-container">
 
+    <div th:replace="~{fragments/navigation :: mainNav}"></div>
+
     <header class="page-header">
         <h1>Minhas contas</h1>
-        <p>Visualize e gerencie suas contas PacoPix.</p>
+        <p>Visualize e gerencie suas contas PaçoPix.</p>
     </header>
 
     <div th:if="${accounts.isEmpty()}" class="card">
