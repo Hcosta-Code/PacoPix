@@ -39,4 +39,13 @@ public class PixTransaction {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "destination_account_id", nullable = false)
     private Account destinationAccount;
+
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
+
+    @Column(name = "location_description", length = 255)
+    private String locationDescription;
 }

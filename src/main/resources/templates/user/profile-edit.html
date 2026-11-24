@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar perfil - PacoPix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <header class="page-header">
+        <h1>Editar perfil</h1>
+        <p>Atualize suas informações pessoais.</p>
+    </header>
+
+    <main class="card">
+
+        <div class="card-header">
+            <h2>Informações do perfil</h2>
+        </div>
+
+        <div class="card-body">
+
+            <p class="error-message" th:if="${error}" th:text="${error}"></p>
+
+            <form method="post" th:action="@{/profile/edit}">
+
+                <div class="form-group">
+                    <label for="name">Nome:</label>
+
+                    <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            class="form-control"
+                            th:value="${user.name()}"
+                            placeholder="Digite seu nome"
+                            required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email:</label>
+
+                    <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            class="form-control"
+                            th:value="${user.email()}"
+                            placeholder="Digite seu email"
+                            required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Telefone para SMS:</label>
+                    <input type="tel" id="phone" name="phone" class="form-control"
+                           th:value="${user.phone()}" placeholder="+5511999999999"
+                           pattern="\+[1-9][0-9]{7,14}">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Nova senha:</label>
+
+                    <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="form-control"
+                            placeholder="Digite uma nova senha">
+
+                    <small>
+                        Deixe em branco caso não queira alterar sua senha.
+                    </small>
+                </div>
+
+                <div class="form-actions">
+
+                    <button
+                            type="submit"
+                            class="button button-primary">
+                        Salvar
+                    </button>
+
+                    <a
+                            href="/dashboard"
+                            class="button button-secondary">
+                        Voltar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

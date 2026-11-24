@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transferir PIX - PacoPix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <header class="page-header">
+        <h1>Transferir PIX</h1>
+        <p>Envie dinheiro para outra conta.</p>
+    </header>
+
+    <div th:if="${error}" class="message error-message">
+        <span th:text="${error}"></span>
+    </div>
+
+    <div class="card">
+
+        <div class="card-body">
+
+            <div class="account-info mb-3">
+                <div>
+                    <span class="account-info-label">
+                        Conta de origem
+                    </span>
+
+                    <strong
+                            class="account-info-value"
+                            th:text="${selectedAccount.accountNumber}">
+                    </strong>
+                </div>
+
+                <div>
+                    <span class="account-info-label">
+                        Saldo
+                    </span>
+
+                    <strong
+                            class="account-info-value"
+                            th:text="'R$ ' + ${selectedAccount.balance}">
+                    </strong>
+                </div>
+            </div>
+
+            <form method="post" action="/pix/transfer">
+
+                <input
+                        type="hidden"
+                        name="sourceAccountId"
+                        th:value="${selectedAccount.id}">
+
+                <input type="hidden" id="latitude" name="latitude">
+                <input type="hidden" id="longitude" name="longitude">
+                <input type="hidden" id="locationDescription" name="locationDescription">
+
+                <div class="form-group" th:if="${contacts != null and not #lists.isEmpty(contacts)}">
+                    <label for="contactSelect">
+                        Selecione um Contato Salvo
+                    </label>
+                    <select id="contactSelect" class="form-control" onchange="fillDestinationKey(this)">
+                        <option value="">-- Selecionar da lista de contatos --</option>
+                        <option th:each="contact : ${contacts}"
+                                th:value="${contact.pixKeyValue}"
+                                th:text="${contact.name}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="destinationKey">
+                        Chave PIX
+                    </label>
+
+                    <input
+                            type="text"
+                            id="destinationKey"
+                            name="destinationKey"
+                            class="form-control"
+                            placeholder="CPF, e-mail, telefone ou chave aleatória"
+                            autocomplete="off"
+                            required>
+
+                    <div style="display: flex; align-items: center; justify-content: flex-start; gap: 8px; margin-top: 10px; text-align: left;">
+                        <input
+                                type="checkbox"
+                                id="saveAsContact"
+                                name="saveAsContact"
+                                value="true"
+                                style="width: 16px; height: 16px; margin: 0; cursor: pointer; flex-shrink: 0;">
+                        <label for="saveAsContact" style="margin: 0; font-size: 14px; color: #555; font-weight: normal; cursor: pointer; text-align: left;">
+                            Salvar como contato favorito
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="amount">
+                        Valor
+                    </label>
+
+                    <input
+                            type="number"
+                            id="amount"
+                            name="amount"
+                            class="form-control"
+                            step="0.01"
+                            min="0.01"
+                            placeholder="0,00"
+                            required>
+                </div>
+
+                <div class="form-group">
+                    <label for="transactionPin">PIN da conta</label>
+                    <input
+                            type="password"
+                            id="transactionPin"
+                            name="transactionPin"
+                            class="form-control"
+                            inputmode="numeric"
+                            autocomplete="current-password"
+                            placeholder="Digite seu PIN para confirmar"
+                            required>
+                </div>
+
+                <div class="form-actions">
+
+                    <button
+                            type="submit"
+                            class="button button-primary">
+                        Transferir
+                    </button>
+
+                    <a
+                            th:href="@{/dashboard(accountId=${selectedAccount.id})}"
+                            class="button button-secondary">
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <a
+            th:href="@{/pix(accountId=${selectedAccount.id})}"
+            class="back-button">
+        Voltar para PIX
+    </a>
+
+</div>
+
+<script>
+    function fillDestinationKey(selectElement) {
+        var selectedKey = selectElement.value;
+        if (selectedKey) {
+            document.getElementById("destinationKey").value = selectedKey;
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        if ("geolocation" in navigator) {
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    var latEl = document.getElementById("latitude");
+                    var lonEl = document.getElementById("longitude");
+                    if (latEl && lonEl) {
+                        latEl.value = position.coords.latitude;
+                        lonEl.value = position.coords.longitude;
+                    }
+                },
+                function (error) {
+                    console.info("Geolocalização não capturada: " + error.message);
+                },
+                { timeout: 5000, maximumAge: 60000 }
+            );
+        }
+    });
+</script>
+
+</body>
+</html>

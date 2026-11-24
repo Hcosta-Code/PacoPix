@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIX - PacoPix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="page-container">
+    <header class="page-header">
+        <h1>PIX</h1>
+        <p th:text="'Conta ' + ${selectedAccount.accountNumber}"></p>
+    </header>
+
+    <div class="card">
+
+        <div class="card-header">
+            <h2>PIX</h2>
+        </div>
+
+        <div class="card-body">
+
+            <div class="list">
+
+                <a
+                        class="list-item"
+                        th:href="@{/pix/transfer(accountId=${selectedAccount.id})}">
+
+                    <div class="list-item-content">
+                    <span class="list-item-title">
+                        Fazer PIX
+                    </span>
+
+                        <span class="list-item-description">
+                        Enviar dinheiro para outra conta.
+                    </span>
+                    </div>
+
+                    <span class="text-primary">
+                    →
+                </span>
+
+                </a>
+
+                <a
+                        class="list-item"
+                        th:href="@{/pix/transaction/list(accountId=${selectedAccount.id})}">
+
+                    <div class="list-item-content">
+                    <span class="list-item-title">
+                        Transferências
+                    </span>
+
+                        <span class="list-item-description">
+                        Consultar o histórico de PIX.
+                    </span>
+                    </div>
+
+                    <span class="text-primary">
+                    →
+                </span>
+
+                </a>
+
+                <a
+                        class="list-item"
+                        th:href="@{/pix/keys(accountId=${selectedAccount.id})}">
+
+                    <div class="list-item-content">
+                    <span class="list-item-title">
+                        Minhas chaves
+                    </span>
+
+                        <span class="list-item-description">
+                        Cadastrar e excluir chaves PIX.
+                    </span>
+                    </div>
+
+                    <span class="text-primary">
+                    →
+                </span>
+
+                </a>
+
+                <a
+                        class="list-item"
+                        th:href="@{/pix/scheduled(accountId=${selectedAccount.id})}">
+
+                    <div class="list-item-content">
+                    <span class="list-item-title">
+                        PIX Agendado
+                    </span>
+
+                        <span class="list-item-description">
+                        Agendar transferências ou consultar agendamentos.
+                    </span>
+                    </div>
+
+                    <span class="text-primary">
+                    →
+                </span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <a
+            th:href="@{/dashboard(accountId=${selectedAccount.id})}"
+            class="back-button">
+        Voltar
+    </a>
+
+</div>
+
+</body>
+
+</html>

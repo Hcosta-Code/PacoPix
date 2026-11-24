@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transações - PacoPix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <header class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start; position: relative;">
+        <div>
+            <h1 style="margin-bottom: 5px;">Transações</h1>
+            <p th:text="'Conta ' + ${account.accountNumber}" style="margin-top: 0; color: #666;"></p>
+        </div>
+
+        <div style="position: relative; margin-top: 10px;">
+            <button onclick="toggleNotifications()" style="background: none; border: none; cursor: pointer; position: relative; padding: 5px;">
+
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#28a745" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+
+                <span th:if="${notifications != null and not #lists.isEmpty(notifications)}"
+                      style="position: absolute; top: 0px; right: 0px; background: #e74c3c; color: white; border-radius: 50%; padding: 2px 6px; font-size: 11px; font-weight: bold;"
+                      th:text="${#lists.size(notifications)}"></span>
+            </button>
+
+            <div id="notif-dropdown" style="display: none; position: absolute; right: 0; top: 45px; width: 320px; background: #fff; border: 1px solid #ddd; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 15px; z-index: 1000; text-align: left;">
+                <h3 style="margin-top: 0; font-size: 16px; border-bottom: 1px solid #eee; padding-bottom: 10px; color: #333;">Minhas Notificações</h3>
+
+                <div th:if="${#lists.isEmpty(notifications)}">
+                    <p style="font-size: 14px; color: #666; margin: 0;">Nenhuma notificação recente.</p>
+                </div>
+
+                <ul th:if="${not #lists.isEmpty(notifications)}" style="margin: 0; padding: 0; list-style: none; max-height: 250px; overflow-y: auto;">
+                    <li th:each="n : ${notifications}" style="padding: 10px 0; border-bottom: 1px solid #eee; font-size: 14px;">
+                        <span style="color: #888; font-size: 12px;" th:text="${#temporals.format(n.createdAt, 'dd/MM/yyyy HH:mm')}">Data</span><br>
+                        <strong style="color: #333;" th:text="${n.message}">Mensagem</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <div th:if="${success}" class="message success-message" style="margin-bottom: 20px;">
+        <span th:text="${success}"></span>
+    </div>
+
+    <div th:if="${error}" class="message error-message" style="margin-bottom: 20px;">
+        <span th:text="${error}"></span>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+            <h2>Meus Contatos</h2>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/pix/contacts/save}" method="post" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 20px;">
+                <input type="hidden" name="accountId" th:value="${account.id}" />
+
+                <div style="display: flex; flex-direction: column; flex: 1; min-width: 250px;">
+                    <label for="pixKeyValue" style="margin-bottom: 5px; font-weight: 500; color: #555;">Chave PIX:</label>
+                    <input type="text" id="pixKeyValue" name="pixKeyValue" required placeholder="Informe a chave PIX a ser salva"
+                           style="padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; font-size: 14px;">
+                </div>
+
+                <button type="submit" class="button" style="padding: 9px 20px; cursor: pointer;">
+                    Salvar Contato
+                </button>
+            </form>
+
+            <div th:if="${contacts != null and not #lists.isEmpty(contacts)}" class="table-container">
+                <table class="transaction-table">
+                    <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Chave PIX</th>
+                        <th>Tipo</th>
+                        <th>Ação</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${contacts}">
+                        <td th:text="${c.name}"></td>
+                        <td th:text="${c.pixKeyValue}"></td>
+                        <td th:text="${c.pixKeyType}"></td>
+                        <td>
+                            <form th:action="@{/pix/contacts/{id}/delete(id=${c.id})}" method="post">
+                                <input type="hidden" name="accountId" th:value="${account.id}" />
+                                <button type="submit" class="button button-danger button-small"
+                                        onclick="return confirm('Deseja realmente remover este contato?');">
+                                    Excluir
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:if="${contacts == null or #lists.isEmpty(contacts)}" class="empty-state">
+                <p style="margin: 0; color: #666;">Nenhum contato salvo para esta conta.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+            <h2>Filtrar por Data</h2>
+        </div>
+        <div class="card-body">
+            <form action="/pix/filtrar" method="get" style="display: flex; align-items: flex-end; gap: 15px; flex-wrap: wrap;">
+                <input type="hidden" name="accountId" th:value="${account.id}" />
+
+                <div style="display: flex; flex-direction: column;">
+                    <label for="dataInicio" style="margin-bottom: 5px; font-weight: 500; color: #555;">Data Início:</label>
+                    <input type="date" id="dataInicio" name="dataInicio" required
+                           style="padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; font-size: 14px;">
+                </div>
+
+                <div style="display: flex; flex-direction: column;">
+                    <label for="dataFim" style="margin-bottom: 5px; font-weight: 500; color: #555;">Data Fim:</label>
+                    <input type="date" id="dataFim" name="dataFim" required
+                           style="padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; font-size: 14px;">
+                </div>
+
+                <button type="submit" class="button" style="padding: 9px 20px; cursor: pointer;">
+                    Filtrar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2>Histórico</h2>
+        </div>
+
+        <div class="card-body">
+            <div th:if="${#lists.isEmpty(transactions)}" class="empty-state">
+                <h2>Nenhuma transação</h2>
+                <p>Esta conta ainda não possui transações.</p>
+            </div>
+
+            <div th:if="${not #lists.isEmpty(transactions)}" class="table-container">
+                <table class="transaction-table">
+                    <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Valor</th>
+                        <th>Data e hora</th>
+                        <th>Status</th>
+                        <th>Outra conta</th>
+                        <th>Localização</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="transaction : ${transactions}">
+                        <td th:text="${transaction.sourceAccountId == account.id ? 'Enviado' : 'Recebido'}"></td>
+                        <td th:text="'R$ ' + ${transaction.amount}"></td>
+                        <td th:text="${transaction.createdAt}"></td>
+                        <td>
+                            <span class="badge badge-neutral" th:text="${transaction.status}"></span>
+                            <div th:if="${transaction.status.name() == 'PENDING' and transaction.sourceAccountId == account.id}"
+                                 style="display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap;">
+
+                                <!-- Botão de Desbloquear Conta (apenas se BLOCKED) -->
+                                <form th:if="${account.status.name() == 'BLOCKED'}"
+                                      th:action="@{/pix/transaction/{id}/unblock-account(id=${transaction.id})}" method="post">
+                                    <input type="hidden" name="accountId" th:value="${account.id}">
+                                    <button type="submit" class="button button-warning button-small"
+                                            onclick="return confirm('Deseja desbloquear a conta? A transação continuará pendente.');">
+                                        Desbloquear Conta
+                                    </button>
+                                </form>
+
+                                <!-- Botão de Aprovar: Desativado/Cinza se a conta estiver BLOCKED -->
+                                <button type="button"
+                                        class="button button-success button-small"
+                                        th:disabled="${account.status.name() == 'BLOCKED'}"
+                                        th:style="${account.status.name() == 'BLOCKED'} ? 'opacity: 0.5; cursor: not-allowed; background-color: #6c757d; border-color: #6c757d;' : ''"
+                                        th:onclick="${account.status.name() == 'ACTIVE'} ? 'openPinModal(' + ${transaction.id} + ')' : ''">
+                                    Aprovar
+                                </button>
+
+                                <!-- Botão de Cancelar -->
+                                <form th:action="@{/pix/transaction/{id}/cancel(id=${transaction.id})}" method="post">
+                                    <input type="hidden" name="accountId" th:value="${account.id}">
+                                    <button type="submit" class="button button-danger button-small"
+                                            onclick="return confirm('Deseja cancelar esta transação?');">
+                                        Cancelar
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                        <td th:text="${transaction.sourceAccountId == account.id ? transaction.destinationAccountNumber : transaction.sourceAccountNumber}"></td>
+                        <td>
+                            <span th:if="${transaction.locationDescription != null and !transaction.locationDescription.isEmpty()}"
+                                  th:text="${transaction.locationDescription}"></span>
+                            <span th:if="${(transaction.locationDescription == null or transaction.locationDescription.isEmpty()) and transaction.latitude != null and transaction.longitude != null}"
+                                  th:text="${#numbers.formatDecimal(transaction.latitude, 1, 4)} + ', ' + ${#numbers.formatDecimal(transaction.longitude, 1, 4)}"></span>
+                            <span th:if="${transaction.locationDescription == null and transaction.latitude == null}"
+                                  style="color: #999;">-</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <a th:href="@{/dashboard(accountId=${account.id})}" class="back-button">
+        Voltar
+    </a>
+
+</div>
+
+<!-- Modal para Digitação do PIN -->
+<div id="pinModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; justify-content: center; align-items: center;">
+    <div style="background: #fff; padding: 25px; border-radius: 8px; max-width: 380px; width: 90%; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <h3 style="margin-top: 0; color: #333; font-size: 18px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Confirmação de Segurança</h3>
+        <p style="font-size: 14px; color: #666; margin-bottom: 15px;">Informe o PIN para aprovar a transação:</p>
+
+        <form id="approveForm" method="post" action="">
+            <input type="hidden" name="accountId" th:value="${account.id}">
+
+            <div style="margin-bottom: 20px;">
+                <input type="password" id="modalPin" name="pin" required placeholder="Digite o PIN"
+                       style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; text-align: center; box-sizing: border-box;">
+            </div>
+
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button type="button" onclick="closePinModal()" class="button button-secondary" style="padding: 8px 16px; cursor: pointer;">
+                    Cancelar
+                </button>
+                <button type="submit" class="button button-primary" style="padding: 8px 16px; cursor: pointer;">
+                    Confirmar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleNotifications() {
+        var dropdown = document.getElementById("notif-dropdown");
+        if (dropdown.style.display === "none" || dropdown.style.display === "") {
+            dropdown.style.display = "block";
+        } else {
+            dropdown.style.display = "none";
+        }
+    }
+
+    function openPinModal(transactionId) {
+        var form = document.getElementById("approveForm");
+        form.action = "/pix/transaction/" + transactionId + "/approve";
+        document.getElementById("modalPin").value = "";
+        document.getElementById("pinModal").style.display = "flex";
+    }
+
+    function closePinModal() {
+        document.getElementById("pinModal").style.display = "none";
+    }
+</script>
+
+</body>
+</html>

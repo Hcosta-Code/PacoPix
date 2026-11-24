@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atualizar Conta - PaçoPix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <header class="page-header">
+        <h1>Atualizar conta</h1>
+        <p>Altere o PIN e o limite diário de transferências da sua conta.</p>
+    </header>
+
+    <div th:if="${success}" class="message success-message">
+        <span th:text="${success}"></span>
+    </div>
+
+    <div th:if="${error}" class="message error-message">
+        <span th:text="${error}"></span>
+    </div>
+
+    <main class="card">
+
+        <div class="card-header">
+            <h2>Alterar PIN</h2>
+        </div>
+
+        <div class="card-body">
+
+            <form
+                    th:action="@{/accounts/{id}/edit(id=${account.id})}"
+                    method="post">
+
+                <div class="form-group">
+                    <label for="pin">Novo PIN:</label>
+
+                    <input
+                            type="password"
+                            id="pin"
+                            name="pin"
+                            class="form-control"
+                            placeholder="Digite o novo PIN"
+                            required>
+                </div>
+
+                <div class="form-group">
+                    <label for="pinConfirm">Confirmar novo PIN:</label>
+
+                    <input
+                            type="password"
+                            id="pinConfirm"
+                            name="pinConfirm"
+                            class="form-control"
+                            placeholder="Digite o novo PIN novamente"
+                            required>
+                </div>
+
+                <div class="form-actions">
+
+                    <button
+                            type="submit"
+                            class="button button-primary">
+                        Atualizar
+                    </button>
+
+                    <a
+                            href="/dashboard"
+                            class="button button-secondary">
+                        Voltar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+    <main class="card mt-2">
+        <div class="card-header">
+            <h2>Limite diário de transferências</h2>
+        </div>
+        <div class="card-body">
+            <p class="text-muted mb-2">
+                Valor máximo total que esta conta pode transferir por dia. O limite inicial é R$ 20.000,00.
+            </p>
+            <form th:action="@{/accounts/{id}/daily-limit(id=${account.id})}" method="post">
+                <div class="form-group">
+                    <label for="dailyPixLimit">Limite diário (R$)</label>
+                    <input
+                            type="number"
+                            id="dailyPixLimit"
+                            name="dailyPixLimit"
+                            class="form-control"
+                            min="0.01"
+                            step="0.01"
+                            th:value="${account.dailyPixLimit}"
+                            required>
+                </div>
+                <button type="submit" class="button button-primary">Salvar limite</button>
+            </form>
+        </div>
+    </main>
+
+</div>
+
+</body>
+</html>

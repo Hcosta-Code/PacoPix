@@ -1,0 +1,3 @@
+ALTER TABLE accounts
+    ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+    ADD COLUMN transaction_pin_hash VARCHAR(255) NOT NULL;
