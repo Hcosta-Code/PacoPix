@@ -6,6 +6,7 @@ import com.pacopix.pacopix_app.entity.PixTransaction;
 import com.pacopix.pacopix_app.enums.AccountStatus;
 import com.pacopix.pacopix_app.enums.TransactionStatus;
 import com.pacopix.pacopix_app.repository.AccountRepository;
+import com.pacopix.pacopix_app.repository.NotificationRepository;
 import com.pacopix.pacopix_app.repository.PixKeyRepository;
 import com.pacopix.pacopix_app.repository.PixTransactionRepository;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,9 @@ class PixServiceTest {
 
     @Mock
     private NotificationService notificationService;
+
+    @Mock
+    private NotificationRepository notificationRepository;
 
     @Mock
     private PasswordEncoder passwordEncoder;
@@ -292,8 +296,7 @@ class PixServiceTest {
         assertEquals(longitude, transaction.getLongitude());
         assertEquals(description, transaction.getLocationDescription());
         assertEquals(TransactionStatus.PENDING, transaction.getStatus());
-        verify(notificationService).notificarConta(sourceAccount,
-                "Existe uma transação de R$ 11000.00 precisando de aprovação.");
+        verify(notificationRepository).save(any());
         verify(pixTransactionRepository).save(any(PixTransaction.class));
     }
 }
