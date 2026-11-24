@@ -8,6 +8,7 @@ import com.pacopix.pacopix_app.enums.TransactionStatus;
 import com.pacopix.pacopix_app.repository.AccountRepository;
 import com.pacopix.pacopix_app.repository.PixKeyRepository;
 import com.pacopix.pacopix_app.repository.PixTransactionRepository;
+import io.micrometer.core.instrument.Counter;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -26,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -47,6 +49,9 @@ class PixServiceTest {
 
     @Mock
     private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private Counter pixTransfersCounter;
 
     @InjectMocks
     private PixService pixService;
@@ -219,6 +224,7 @@ class PixServiceTest {
         verify(pixTransactionRepository).save(any(PixTransaction.class));
         verify(accountRepository).save(sourceAccount);
         verify(notificationService).notificarUsuarioTransacao(transaction);
+        verify(pixTransfersCounter).increment();
     }
 
     @Test
@@ -256,6 +262,7 @@ class PixServiceTest {
         assertEquals(new BigDecimal("80.00"), destinationAccount.getBalance());
 
         verify(pixTransactionRepository).save(any(PixTransaction.class));
+        verify(pixTransfersCounter).increment();
     }
 
     @Test
@@ -295,5 +302,6 @@ class PixServiceTest {
         verify(notificationService).notificarConta(sourceAccount,
                 "Existe uma transação de R$ 11000.00 precisando de aprovação.");
         verify(pixTransactionRepository).save(any(PixTransaction.class));
+        verify(pixTransfersCounter, never()).increment();
     }
 }
