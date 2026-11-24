@@ -3,14 +3,12 @@ package com.pacopix.pacopix_app.service;
 import com.pacopix.pacopix_app.dto.pix.PixReportResponse;
 import com.pacopix.pacopix_app.dto.pix.PixTransactionResponse;
 import com.pacopix.pacopix_app.entity.Account;
-import com.pacopix.pacopix_app.entity.Notification;
 import com.pacopix.pacopix_app.entity.PixKey;
 import com.pacopix.pacopix_app.entity.PixTransaction;
 import com.pacopix.pacopix_app.enums.AccountStatus;
 import com.pacopix.pacopix_app.enums.PixKeyType;
 import com.pacopix.pacopix_app.enums.TransactionStatus;
 import com.pacopix.pacopix_app.repository.AccountRepository;
-import com.pacopix.pacopix_app.repository.NotificationRepository;
 import com.pacopix.pacopix_app.repository.PixKeyRepository;
 import com.pacopix.pacopix_app.repository.PixTransactionRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,20 +29,17 @@ public class PixService {
     private final PixKeyRepository pixKeyRepository;
     private final PixTransactionRepository pixTransactionRepository;
     private final NotificationService notificationService;
-    private final NotificationRepository notificationRepository;
     private final PasswordEncoder passwordEncoder;
 
     public PixService(AccountRepository accountRepository,
                       PixKeyRepository pixKeyRepository,
                       PixTransactionRepository pixTransactionRepository,
                       NotificationService notificationService,
-                      NotificationRepository notificationRepository,
                       PasswordEncoder passwordEncoder) {
         this.accountRepository = accountRepository;
         this.pixKeyRepository = pixKeyRepository;
         this.pixTransactionRepository = pixTransactionRepository;
         this.notificationService = notificationService;
-        this.notificationRepository = notificationRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -148,17 +143,11 @@ public class PixService {
             if (amount.compareTo(new BigDecimal("14000.00")) > 0) {
                 sourceAccount.setStatus(AccountStatus.BLOCKED);
 
-                Notification notifBloqueio = new Notification();
-                notifBloqueio.setAccount(sourceAccount);
-                notifBloqueio.setMessage("Sua conta está bloqueada preventivamente devido à transação de R$ " + amount + ".");
-                notifBloqueio.setCreatedAt(LocalDateTime.now());
-                notificationRepository.save(notifBloqueio);
+                notificationService.notificarConta(sourceAccount,
+                        "Sua conta está bloqueada preventivamente devido à transação de R$ " + amount + ".");
             } else {
-                Notification notifPendencia = new Notification();
-                notifPendencia.setAccount(sourceAccount);
-                notifPendencia.setMessage("Existe uma transação de R$ " + amount + " precisando de aprovação.");
-                notifPendencia.setCreatedAt(LocalDateTime.now());
-                notificationRepository.save(notifPendencia);
+                notificationService.notificarConta(sourceAccount,
+                        "Existe uma transação de R$ " + amount + " precisando de aprovação.");
             }
         } else {
             sourceAccount.setBalance(sourceAccount.getBalance().subtract(amount));
@@ -191,11 +180,8 @@ public class PixService {
             sourceAccount.setStatus(AccountStatus.ACTIVE);
             accountRepository.save(sourceAccount);
 
-            Notification notification = new Notification();
-            notification.setAccount(sourceAccount);
-            notification.setMessage("Sua conta foi desbloqueada com sucesso. A transação continua pendente para sua decisão.");
-            notification.setCreatedAt(LocalDateTime.now());
-            notificationRepository.save(notification);
+            notificationService.notificarConta(sourceAccount,
+                    "Sua conta foi desbloqueada com sucesso. A transação continua pendente para sua decisão.");
         }
     }
 
