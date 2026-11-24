@@ -63,6 +63,12 @@ Entre as funcionalidades previstas para o sistema estão:
 
 Outras funcionalidades serão desenvolvidas de acordo com as etapas e entregas definidas para o projeto.
 
+## Observabilidade
+
+A aplicação publica métricas do Micrometer/Prometheus em `http://localhost:8080/actuator/prometheus` e a saúde em `http://localhost:8080/actuator/health`. As requisições HTTP registram histogramas de latência. Logs são emitidos em JSON no console, incluem o campo `correlationId` e mascaram campos sensíveis conhecidos.
+
+Suba a stack completa com `docker compose up --build`. O Prometheus fica disponível em `http://localhost:9090` e coleta métricas a cada 5 segundos; o Grafana fica em `http://localhost:3000` com a fonte de dados Prometheus provisionada. Configure `GRAFANA_ADMIN_USER` e `GRAFANA_ADMIN_PASSWORD` no ambiente para substituir as credenciais locais padrão (`admin`/`admin`).
+
 ## Tecnologias utilizadas
 
 ### Java
