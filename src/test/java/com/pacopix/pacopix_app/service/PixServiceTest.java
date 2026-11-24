@@ -3,6 +3,7 @@ package com.pacopix.pacopix_app.service;
 import com.pacopix.pacopix_app.entity.Account;
 import com.pacopix.pacopix_app.entity.PixKey;
 import com.pacopix.pacopix_app.entity.PixTransaction;
+import com.pacopix.pacopix_app.entity.User;
 import com.pacopix.pacopix_app.enums.AccountStatus;
 import com.pacopix.pacopix_app.enums.TransactionStatus;
 import com.pacopix.pacopix_app.repository.AccountRepository;
@@ -47,6 +48,9 @@ class PixServiceTest {
 
     @Mock
     private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private ActivityHistoryService activityHistoryService;
 
     @InjectMocks
     private PixService pixService;
@@ -198,6 +202,14 @@ class PixServiceTest {
         destinationAccount.setStatus(AccountStatus.ACTIVE);
         destinationAccount.setBalance(new BigDecimal("100.00"));
 
+        User sourceUser = new User();
+        sourceUser.setEmail("origem@example.com");
+        sourceAccount.setUser(sourceUser);
+
+        User destinationUser = new User();
+        destinationUser.setEmail("destino@example.com");
+        destinationAccount.setUser(destinationUser);
+
         PixKey pixKey = new PixKey();
         pixKey.setKey(destKey);
         pixKey.setAccount(destinationAccount);
@@ -236,6 +248,14 @@ class PixServiceTest {
         destinationAccount.setId(2L);
         destinationAccount.setStatus(AccountStatus.ACTIVE);
         destinationAccount.setBalance(new BigDecimal("50.00"));
+
+        User sourceUser = new User();
+        sourceUser.setEmail("origem@example.com");
+        sourceAccount.setUser(sourceUser);
+
+        User destinationUser = new User();
+        destinationUser.setEmail("destino@example.com");
+        destinationAccount.setUser(destinationUser);
 
         PixKey pixKey = new PixKey();
         pixKey.setKey(destKey);

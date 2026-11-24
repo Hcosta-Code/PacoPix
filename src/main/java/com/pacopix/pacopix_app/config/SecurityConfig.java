@@ -12,6 +12,19 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+        private final ActivityAuthenticationSuccessHandler successHandler;
+        private final ActivityAuthenticationFailureHandler failureHandler;
+        private final ActivityLogoutSuccessHandler logoutSuccessHandler;
+
+        public SecurityConfig(
+                ActivityAuthenticationSuccessHandler successHandler,
+                ActivityAuthenticationFailureHandler failureHandler,
+                ActivityLogoutSuccessHandler logoutSuccessHandler
+        ) {
+        this.successHandler = successHandler;
+        this.failureHandler = failureHandler;
+        this.logoutSuccessHandler = logoutSuccessHandler;
+        }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -33,12 +46,13 @@ public class SecurityConfig {
 
                 .formLogin(form -> form
                         .loginPage("/login")
-                        .defaultSuccessUrl("/dashboard", true)
+                        .successHandler(successHandler)
+                        .failureHandler(failureHandler)
                         .permitAll()
                 )
 
                 .logout(logout -> logout
-                        .logoutSuccessUrl("/login")
+                        .logoutSuccessHandler(logoutSuccessHandler)
                         .permitAll()
                 );
 
