@@ -32,13 +32,16 @@ public class PixService {
     private final NotificationService notificationService;
     private final PasswordEncoder passwordEncoder;
     private final Counter pixTransfersCounter;
+    private final AccountService accountService;
 
-    public PixService(AccountRepository accountRepository,
+    public PixService(AccountService accountService,
+                      AccountRepository accountRepository,
                       PixKeyRepository pixKeyRepository,
                       PixTransactionRepository pixTransactionRepository,
                       NotificationService notificationService,
                       PasswordEncoder passwordEncoder,
                       Counter pixTransfersCounter) {
+        this.accountService = accountService;
         this.accountRepository = accountRepository;
         this.pixKeyRepository = pixKeyRepository;
         this.pixTransactionRepository = pixTransactionRepository;
@@ -263,6 +266,57 @@ public class PixService {
             accountRepository.save(sourceAccount);
         }
 
+        pixTransactionRepository.save(transaction);
+    }
+
+    @Transactional
+    public void estornarTransacao(Long transactionId, Long accountId) {
+        accountService.findMyAccount(accountId);
+
+        PixTransaction transaction = pixTransactionRepository.findByIdForUpdate(transactionId)
+                .orElseThrow(() -> new RuntimeException("Transação não encontrada."));
+
+        if (!transaction.getSourceAccount().getId().equals(accountId)) {
+            throw new RuntimeException("Você não tem permissão para estornar esta transação.");
+        }
+
+        if (transaction.getStatus() != TransactionStatus.COMPLETED) {
+            throw new RuntimeException("Somente transações concluídas podem ser estornadas.");
+        }
+
+        Long sourceAccountId = transaction.getSourceAccount().getId();
+        Long destinationAccountId = transaction.getDestinationAccount().getId();
+
+        Account sourceAccount;
+        Account destinationAccount;
+
+        if (sourceAccountId < destinationAccountId) {
+            sourceAccount = accountRepository.findByIdForUpdate(sourceAccountId)
+                    .orElseThrow(() -> new RuntimeException("Conta de origem não encontrada."));
+
+            destinationAccount = accountRepository.findByIdForUpdate(destinationAccountId)
+                    .orElseThrow(() -> new RuntimeException("Conta de destino não encontrada."));
+        } else {
+            destinationAccount = accountRepository.findByIdForUpdate(destinationAccountId)
+                    .orElseThrow(() -> new RuntimeException("Conta de destino não encontrada."));
+
+            sourceAccount = accountRepository.findByIdForUpdate(sourceAccountId)
+                    .orElseThrow(() -> new RuntimeException("Conta de origem não encontrada."));
+        }
+
+        BigDecimal amount = transaction.getAmount();
+
+        if (destinationAccount.getBalance().compareTo(amount) < 0) {
+            throw new RuntimeException("Saldo insuficiente na conta de destino para realizar o estorno.");
+        }
+
+        destinationAccount.setBalance(destinationAccount.getBalance().subtract(amount));
+        sourceAccount.setBalance(sourceAccount.getBalance().add(amount));
+
+        transaction.setStatus(TransactionStatus.REFUNDED);
+
+        accountRepository.save(sourceAccount);
+        accountRepository.save(destinationAccount);
         pixTransactionRepository.save(transaction);
     }
 

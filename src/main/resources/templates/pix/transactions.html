@@ -200,15 +200,25 @@
                                     </button>
                                 </form>
                             </div>
+
+                                <!-- Botão de Estornar -->
+                                <form th:if="${transaction.status.name() == 'COMPLETED' and transaction.sourceAccountId == account.id}"
+                                    th:action="@{/pix/transaction/{id}/refund(id=${transaction.id})}" method="post">
+                                    <input type="hidden" name="accountId" th:value="${account.id}">
+                                    <button type="submit" class="button button-danger button-small"
+                                            onclick="return confirm('Deseja realmente estornar esta transação?');">
+                                        Estornar
+                                    </button>
+                                </form>
                         </td>
                         <td th:text="${transaction.sourceAccountId == account.id ? transaction.destinationAccountNumber : transaction.sourceAccountNumber}"></td>
                         <td>
                             <span th:if="${transaction.locationDescription != null and !transaction.locationDescription.isEmpty()}"
-                                  th:text="${transaction.locationDescription}"></span>
+                                th:text="${transaction.locationDescription}"></span>
                             <span th:if="${(transaction.locationDescription == null or transaction.locationDescription.isEmpty()) and transaction.latitude != null and transaction.longitude != null}"
-                                  th:text="${#numbers.formatDecimal(transaction.latitude, 1, 4)} + ', ' + ${#numbers.formatDecimal(transaction.longitude, 1, 4)}"></span>
+                                th:text="${#numbers.formatDecimal(transaction.latitude, 1, 4)} + ', ' + ${#numbers.formatDecimal(transaction.longitude, 1, 4)}"></span>
                             <span th:if="${transaction.locationDescription == null and transaction.latitude == null}"
-                                  style="color: #999;">-</span>
+                                style="color: #999;">-</span>
                         </td>
                     </tr>
                     </tbody>
