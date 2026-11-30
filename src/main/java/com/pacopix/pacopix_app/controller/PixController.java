@@ -199,6 +199,25 @@ public class PixController {
         return "redirect:/pix/transaction/list?accountId=" + accountId;
     }
 
+    @PostMapping("/transaction/{id}/refund")
+    public String refundTransaction(
+            @PathVariable Long id,
+            @RequestParam Long accountId,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            pixService.estornarTransacao(id, accountId);
+            redirectAttributes.addFlashAttribute(
+                    "success",
+                    "Transação estornada com sucesso."
+            );
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+
+        return "redirect:/pix/transaction/list?accountId=" + accountId;
+    }
+
     @GetMapping("/transaction/list")
     public String listTransactions(
             @RequestParam Long accountId,
