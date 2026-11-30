@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico de Atividades - PacoPix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <header class="page-header">
+        <h1>PacoPix</h1>
+        <p>Histórico de atividades</p>
+    </header>
+
+    <div class="form-actions">
+        <a href="/dashboard" class="button button-secondary">
+            Voltar ao início
+        </a>
+    </div>
+
+    <div class="card mt-3">
+
+        <div class="card-header">
+            <h2>Minhas atividades</h2>
+        </div>
+
+        <div class="card-body">
+
+            <div th:if="${#lists.isEmpty(activities)}"
+                 class="empty-state">
+
+                <h3>Nenhuma atividade registrada.</h3>
+
+                <p>
+                    Suas atividades aparecerão aqui conforme você utilizar o PacoPix.
+                </p>
+
+            </div>
+
+            <div th:unless="${#lists.isEmpty(activities)}"
+                 class="list">
+
+                <div class="list-item"
+                     th:each="activity : ${activities}">
+
+                    <div class="list-item-content">
+
+                        <strong
+                                class="list-item-title"
+                                th:text="${activity.description}">
+                        </strong>
+
+                        <span
+                                class="text-muted"
+                                th:text="${activity.eventType}">
+                        </span>
+
+                        <span
+                                class="text-muted"
+                                th:text="${#temporals.format(activity.createdAt, 'dd/MM/yyyy HH:mm')}">
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
