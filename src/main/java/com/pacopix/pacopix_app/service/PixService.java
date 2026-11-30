@@ -31,21 +31,24 @@ public class PixService {
     private final PixTransactionRepository pixTransactionRepository;
     private final NotificationService notificationService;
     private final PasswordEncoder passwordEncoder;
-    private final Counter pixTransfersCounter;
 
+    private final ActivityHistoryService activityHistoryService;
+    private final Counter pixTransfersCounter;
     public PixService(AccountRepository accountRepository,
                       PixKeyRepository pixKeyRepository,
                       PixTransactionRepository pixTransactionRepository,
                       NotificationService notificationService,
                       PasswordEncoder passwordEncoder,
+                      ActivityHistoryService activityHistoryService,
                       Counter pixTransfersCounter) {
         this.accountRepository = accountRepository;
         this.pixKeyRepository = pixKeyRepository;
         this.pixTransactionRepository = pixTransactionRepository;
         this.notificationService = notificationService;
         this.passwordEncoder = passwordEncoder;
+        this.activityHistoryService = activityHistoryService;
         this.pixTransfersCounter = pixTransfersCounter;
-    }
+        }
 
     public PixKey generateRandomKey(Long accountId){
         Account account = accountRepository.findById(accountId)
@@ -164,6 +167,18 @@ public class PixService {
 
         if (savedTransaction.getStatus() == TransactionStatus.COMPLETED) {
             notificationService.notificarUsuarioTransacao(savedTransaction);
+            activityHistoryService.registrarAtividade(
+                    sourceAccount.getUser().getEmail(),
+                    "PIX_SENT",
+                    "Você enviou R$ " + amount + " via Pix."
+            );
+
+            activityHistoryService.registrarAtividade(
+                    destinationAccount.getUser().getEmail(),
+                    "PIX_RECEIVED",
+                    "Você recebeu R$ " + amount + " via Pix."
+            );
+
             pixTransfersCounter.increment();
         }
 
@@ -238,6 +253,18 @@ public class PixService {
         notificationService.notificarUsuarioTransacao(savedTransaction);
         pixTransfersCounter.increment();
 
+        activityHistoryService.registrarAtividade(
+                sourceAccount.getUser().getEmail(),
+                "PIX_SENT",
+                "Você enviou R$ " + transaction.getAmount() + " via Pix."
+        );
+
+        activityHistoryService.registrarAtividade(
+                destinationAccount.getUser().getEmail(),
+                "PIX_RECEIVED",
+                "Você recebeu R$ " + transaction.getAmount() + " via Pix."
+        );
+
         return savedTransaction;
     }
 
@@ -264,6 +291,12 @@ public class PixService {
         }
 
         pixTransactionRepository.save(transaction);
+
+        activityHistoryService.registrarAtividade(
+                sourceAccount.getUser().getEmail(),
+                "PIX_CANCELLED",
+                "Você cancelou uma transferência Pix de R$ " + transaction.getAmount() + "."
+        );
     }
 
     @Transactional
