@@ -33,3 +33,12 @@ build/
 .vscode/
 
 .env
+
+# Terraform state and local configuration
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+*.tfplan
+crash.log
