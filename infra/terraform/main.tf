@@ -26,7 +26,7 @@ resource "aws_lightsail_instance_public_ports" "app" {
     protocol  = "tcp"
     from_port = 22
     to_port   = 22
-    cidrs     = [var.admin_cidr]
+    cidrs     = ["0.0.0.0/0"]
   }
 
   port_info {
@@ -65,9 +65,9 @@ resource "aws_ecr_lifecycle_policy" "app" {
       rulePriority = 1
       description  = "Keep the 5 newest images"
       selection = {
-        tagStatus     = "any"
-        countType     = "imageCountMoreThan"
-        countNumber   = 5
+        tagStatus   = "any"
+        countType   = "imageCountMoreThan"
+        countNumber = 5
       }
       action = { type = "expire" }
     }]
@@ -98,7 +98,7 @@ data "aws_iam_policy_document" "github_actions_assume_role" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:ref:refs/heads/${var.github_branch}"]
+      values   = ["repo:${split("/", var.github_repository)[0]}@${var.github_owner_id}/${split("/", var.github_repository)[1]}@${var.github_repository_id}:ref:refs/heads/${var.github_branch}"]
     }
   }
 }
