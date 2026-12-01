@@ -1,0 +1,8 @@
+aws_region          = "us-east-1"
+availability_zone   = "us-east-1a"
+instance_name       = "pacopix-demo"
+ssh_public_key_path = "~/.ssh/pacopix_lightsail.pub"
+github_repository   = "Hcosta-Code/PacoPix"
+github_owner_id     = "227491348"
+github_repository_id = "1338768914"
+github_branch       = "main"

@@ -1,5 +1,6 @@
 services:
   app:
+    image: ${PACOPIX_IMAGE:-pacopix-app:local}
     build:
       context: .
       dockerfile: Dockerfile

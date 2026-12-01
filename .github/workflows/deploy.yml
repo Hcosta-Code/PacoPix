@@ -1,0 +1,118 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pacopix-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      ${{
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository
+      }}
+    name: Build and publish image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      image_tag: ${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+    steps:
+      - name: Check out tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Configure AWS credentials with OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Log in to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ vars.ECR_REPOSITORY_URL }}:${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+  deploy:
+    needs: publish
+    name: Update Lightsail server
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Check out tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Configure AWS credentials with OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Prepare SSH access
+        env:
+          LIGHTSAIL_SSH_PRIVATE_KEY: ${{ secrets.LIGHTSAIL_SSH_PRIVATE_KEY }}
+          LIGHTSAIL_KNOWN_HOSTS: ${{ secrets.LIGHTSAIL_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s' "$LIGHTSAIL_SSH_PRIVATE_KEY" > ~/.ssh/pacopix_lightsail
+          chmod 600 ~/.ssh/pacopix_lightsail
+          printf '%s\n' "$LIGHTSAIL_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Copy Compose file and environment
+        env:
+          LIGHTSAIL_HOST: ${{ vars.LIGHTSAIL_HOST }}
+          ECR_REPOSITORY_URL: ${{ vars.ECR_REPOSITORY_URL }}
+          IMAGE_TAG: ${{ needs.publish.outputs.image_tag }}
+          POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+        run: |
+          set -euo pipefail
+          printf 'PACOPIX_IMAGE=%s:%s\nPOSTGRES_DB=%s\nPOSTGRES_USER=%s\nPOSTGRES_PASSWORD=%s\n' \
+            "$ECR_REPOSITORY_URL" "$IMAGE_TAG" "$POSTGRES_DB" "$POSTGRES_USER" "$POSTGRES_PASSWORD" > deploy.env
+          ssh_opts=(-i ~/.ssh/pacopix_lightsail -o StrictHostKeyChecking=yes)
+          scp "${ssh_opts[@]}" docker-compose.yml "ubuntu@${LIGHTSAIL_HOST}:/opt/pacopix/docker-compose.yml"
+          scp "${ssh_opts[@]}" deploy.env "ubuntu@${LIGHTSAIL_HOST}:/opt/pacopix/.env"
+          rm -f deploy.env
+
+      - name: Pull image and restart application
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          ECR_REPOSITORY_URL: ${{ vars.ECR_REPOSITORY_URL }}
+          LIGHTSAIL_HOST: ${{ vars.LIGHTSAIL_HOST }}
+        run: |
+          set -euo pipefail
+          ecr_registry="${ECR_REPOSITORY_URL%%/*}"
+          ssh_opts=(-i ~/.ssh/pacopix_lightsail -o StrictHostKeyChecking=yes)
+          aws ecr get-login-password --region "$AWS_REGION" | \
+            ssh "${ssh_opts[@]}" "ubuntu@${LIGHTSAIL_HOST}" \
+              "docker login --username AWS --password-stdin ${ecr_registry}"
+          ssh "${ssh_opts[@]}" "ubuntu@${LIGHTSAIL_HOST}" \
+            'cd /opt/pacopix && chmod 600 .env && docker compose pull app && docker compose up -d --remove-orphans'

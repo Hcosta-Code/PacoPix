@@ -3,12 +3,14 @@ package com.pacopix.pacopix_app.service;
 import com.pacopix.pacopix_app.dto.pix.PixReportResponse;
 import com.pacopix.pacopix_app.dto.pix.PixTransactionResponse;
 import com.pacopix.pacopix_app.entity.Account;
+import com.pacopix.pacopix_app.entity.Notification;
 import com.pacopix.pacopix_app.entity.PixKey;
 import com.pacopix.pacopix_app.entity.PixTransaction;
 import com.pacopix.pacopix_app.enums.AccountStatus;
 import com.pacopix.pacopix_app.enums.PixKeyType;
 import com.pacopix.pacopix_app.enums.TransactionStatus;
 import com.pacopix.pacopix_app.repository.AccountRepository;
+import com.pacopix.pacopix_app.repository.NotificationRepository;
 import com.pacopix.pacopix_app.repository.PixKeyRepository;
 import com.pacopix.pacopix_app.repository.PixTransactionRepository;
 import io.micrometer.core.instrument.Counter;
@@ -30,6 +32,7 @@ public class PixService {
     private final PixKeyRepository pixKeyRepository;
     private final PixTransactionRepository pixTransactionRepository;
     private final NotificationService notificationService;
+    private final NotificationRepository notificationRepository;
     private final PasswordEncoder passwordEncoder;
     private final ActivityHistoryService activityHistoryService;
     private final Counter pixTransfersCounter;
@@ -48,6 +51,7 @@ public class PixService {
         this.pixKeyRepository = pixKeyRepository;
         this.pixTransactionRepository = pixTransactionRepository;
         this.notificationService = notificationService;
+        this.notificationRepository = notificationRepository;
         this.passwordEncoder = passwordEncoder;
         this.activityHistoryService = activityHistoryService;
         this.pixTransfersCounter = pixTransfersCounter;
@@ -153,11 +157,17 @@ public class PixService {
             if (amount.compareTo(new BigDecimal("14000.00")) > 0) {
                 sourceAccount.setStatus(AccountStatus.BLOCKED);
 
-                notificationService.notificarConta(sourceAccount,
-                        "Sua conta está bloqueada preventivamente devido à transação de R$ " + amount + ".");
+                Notification notifBloqueio = new Notification();
+                notifBloqueio.setAccount(sourceAccount);
+                notifBloqueio.setMessage("Sua conta está bloqueada preventivamente devido à transação de R$ " + amount + ".");
+                notifBloqueio.setCreatedAt(LocalDateTime.now());
+                notificationRepository.save(notifBloqueio);
             } else {
-                notificationService.notificarConta(sourceAccount,
-                        "Existe uma transação de R$ " + amount + " precisando de aprovação.");
+                Notification notifPendencia = new Notification();
+                notifPendencia.setAccount(sourceAccount);
+                notifPendencia.setMessage("Existe uma transação de R$ " + amount + " precisando de aprovação.");
+                notifPendencia.setCreatedAt(LocalDateTime.now());
+                notificationRepository.save(notifPendencia);
             }
         } else {
             sourceAccount.setBalance(sourceAccount.getBalance().subtract(amount));
@@ -203,8 +213,11 @@ public class PixService {
             sourceAccount.setStatus(AccountStatus.ACTIVE);
             accountRepository.save(sourceAccount);
 
-            notificationService.notificarConta(sourceAccount,
-                    "Sua conta foi desbloqueada com sucesso. A transação continua pendente para sua decisão.");
+            Notification notification = new Notification();
+            notification.setAccount(sourceAccount);
+            notification.setMessage("Sua conta foi desbloqueada com sucesso. A transação continua pendente para sua decisão.");
+            notification.setCreatedAt(LocalDateTime.now());
+            notificationRepository.save(notification);
         }
     }
 
