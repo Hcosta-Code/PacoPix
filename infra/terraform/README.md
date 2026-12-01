@@ -4,9 +4,11 @@ Esta configuração Terraform cria:
 
 - Uma instância Ubuntu no Lightsail, no plano Linux de 2 GB.
 - Um IP público fixo.
-- SSH liberado apenas para o IP informado em `admin_cidr` e acesso público à aplicação na porta 8080.
+- SSH (porta 22) e aplicação (porta 8080) acessíveis publicamente; SSH exige a chave privada correspondente à chave registrada no Lightsail.
 - Um repositório privado no ECR, com verificação de imagens e retenção das cinco imagens mais recentes.
 - Acesso OIDC do GitHub Actions, limitado ao repositório e à branch `main`, com permissões de ECR.
+
+A confiança OIDC usa o `sub` imutável do GitHub, com IDs do proprietário (`227491348`) e do repositório (`1338768914`). Se você copiar esta configuração para outro repositório, atualize `github_repository`, `github_owner_id` e `github_repository_id`.
 
 O workflow de CI existente permanece intacto. O workflow separado `Deploy` espera o CI concluir com sucesso na `main`, publica a imagem testada e atualiza a instância Lightsail por SSH.
 
@@ -32,14 +34,13 @@ aws configure --profile pacopix
 aws sts get-caller-identity --profile pacopix
 ```
 
-## 3. Crie a chave SSH e descubra seu IP público
+## 3. Crie a chave SSH
 
 ```bash
 ssh-keygen -t ed25519 -f ~/.ssh/pacopix_lightsail -C pacopix-deploy
-curl -4 https://checkip.amazonaws.com
 ```
 
-Mantenha `~/.ssh/pacopix_lightsail` privado. O Terraform lê somente o arquivo `.pub`. No `admin_cidr`, use o IPv4 retornado seguido de `/32`, por exemplo `198.51.100.25/32`.
+Mantenha `~/.ssh/pacopix_lightsail` privado. O Terraform lê somente o arquivo `.pub`. A porta SSH fica acessível pela internet para permitir conexão dos runners com IP dinâmico do GitHub; o login continua exigindo a chave privada.
 
 ## 4. Configure as variáveis do Terraform
 
@@ -50,7 +51,7 @@ cd infra/terraform
 cp terraform.tfvars.example terraform.tfvars
 ```
 
-Edite `terraform.tfvars`: substitua `admin_cidr` pelo seu IP público real com `/32`. Mantenha `aws_region` e `availability_zone` compatíveis; por exemplo, `us-east-1` com `us-east-1a`. O arquivo `terraform.tfvars` é ignorado pelo Git.
+Edite `terraform.tfvars` e mantenha `aws_region` e `availability_zone` compatíveis; por exemplo, `us-east-1` com `us-east-1a`. Remova a linha `admin_cidr` caso ela exista no arquivo de uma configuração anterior. O arquivo `terraform.tfvars` é ignorado pelo Git.
 
 ## 5. Revise e crie a infraestrutura
 
