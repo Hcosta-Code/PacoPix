@@ -48,9 +48,6 @@ public class UserService {
         if (!pixKeyService.validationKey(request.cpf())) {
             throw new IllegalArgumentException("CPF inválido.");
         }
-        if (request.phone() == null || !request.phone().matches("^\\+[1-9]\\d{7,14}$")) {
-            throw new IllegalArgumentException("Telefone inválido. Use o formato internacional, como +5511999999999.");
-        }
         String cpf = request.cpf().replaceAll("\\D", "");
         if (userRepository.existsByCpf(cpf)) {
             throw new IllegalArgumentException("CPF já cadastrado.");
@@ -63,8 +60,7 @@ public class UserService {
                 request.name(),
                 request.email(),
                 cpf,
-                passwordHash,
-                request.phone()
+                passwordHash
         );
 
         User savedUser = userRepository.save(user);
@@ -93,12 +89,6 @@ public class UserService {
 
         user.setName(request.name());
         user.setEmail(request.email());
-        if (request.phone() != null && !request.phone().isBlank()) {
-            if (!request.phone().matches("^\\+[1-9]\\d{7,14}$")) {
-                throw new IllegalArgumentException("Telefone inválido. Use o formato internacional, como +5511999999999.");
-            }
-            user.setPhone(request.phone());
-        }
         if (request.password() != null && !request.password().isBlank()) {
             user.setPasswordHash(passwordEncoder.encode(request.password()));
         }
