@@ -67,7 +67,6 @@ private final UserService userService;
         if (message == null) return null;
         if (message.startsWith("Email")) return "email";
         if (message.startsWith("CPF")) return "cpf";
-        if (message.startsWith("Telefone")) return "phone";
         if (message.startsWith("As senhas")) return "password";
         return null;
     }
@@ -78,8 +77,7 @@ private final UserService userService;
                 field.equals("email") ? "" : request.email(),
                 field.equals("cpf") ? "" : request.cpf(),
                 field.equals("password") ? "" : request.password(),
-                field.equals("password") ? "" : request.passwordConfirmation(),
-                field.equals("phone") ? "" : request.phone()
+                field.equals("password") ? "" : request.passwordConfirmation()
         );
     }
 

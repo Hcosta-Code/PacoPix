@@ -8,13 +8,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.MediaType;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.RestClient;
 
 import java.time.LocalDateTime;
 
@@ -23,25 +19,13 @@ public class NotificationService {
     private static final Logger logger = LoggerFactory.getLogger(NotificationService.class);
     private final NotificationRepository notificationRepository;
     private final ObjectProvider<JavaMailSender> mailSenderProvider;
-    private final RestClient restClient;
-
     @Value("${pacopix.notifications.email.from:}")
     private String emailFrom;
-
-    @Value("${pacopix.notifications.sms.twilio.account-sid:}")
-    private String twilioAccountSid;
-
-    @Value("${pacopix.notifications.sms.twilio.auth-token:}")
-    private String twilioAuthToken;
-
-    @Value("${pacopix.notifications.sms.twilio.from:}")
-    private String twilioFrom;
 
     public NotificationService(NotificationRepository notificationRepository,
                                ObjectProvider<JavaMailSender> mailSenderProvider) {
         this.notificationRepository = notificationRepository;
         this.mailSenderProvider = mailSenderProvider;
-        this.restClient = RestClient.create();
     }
 
     public void notificarUsuarioTransacao(PixTransaction transaction) {
@@ -64,7 +48,6 @@ public class NotificationService {
             notification.setCreatedAt(LocalDateTime.now());
             notificationRepository.save(notification);
             enviarEmail(account, message);
-            enviarSms(account, message);
         }
     }
 
@@ -90,27 +73,4 @@ public class NotificationService {
         }
     }
 
-    private void enviarSms(Account account, String message) {
-        String phone = account.getUser().getPhone();
-        if (phone == null || phone.isBlank() || twilioAccountSid.isBlank()
-                || twilioAuthToken.isBlank() || twilioFrom.isBlank()) {
-            return;
-        }
-
-        try {
-            MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
-            body.add("To", phone);
-            body.add("From", twilioFrom);
-            body.add("Body", message);
-            restClient.post()
-                    .uri("https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json", twilioAccountSid)
-                    .headers(headers -> headers.setBasicAuth(twilioAccountSid, twilioAuthToken))
-                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                    .body(body)
-                    .retrieve()
-                    .toBodilessEntity();
-        } catch (RuntimeException exception) {
-            logger.warn("Não foi possível enviar SMS de notificação PacoPix", exception);
-        }
-    }
 }

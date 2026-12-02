@@ -1,420 +1,322 @@
-# Projeto PIX
+# PacoPix
 
-Sistema desenvolvido para a disciplina de **Gerência de Configuração**, com o objetivo de simular o desenvolvimento de um sistema de pagamentos baseado em funcionalidades do **PIX**, utilizando práticas de desenvolvimento colaborativo, controle de versão, revisão de código e organização de ambientes.
-
-O projeto será desenvolvido utilizando **Java e conceitos de Programação Orientada a Objetos (POO)**, seguindo uma arquitetura organizada para facilitar a manutenção, evolução e colaboração entre os integrantes da equipe.
-
-O sistema contemplará funcionalidades relacionadas a usuários, contas bancárias, chaves PIX e transações, seguindo as etapas definidas no projeto da disciplina.
+Aplicação web para simulação de operações Pix. Permite cadastrar usuários e contas, gerenciar chaves Pix, realizar e agendar transferências e consultar o histórico de movimentações. O projeto é desenvolvido para a disciplina de Gerência de Configuração da Universidade Federal do Ceará, Campus Quixadá.
 
 ## Equipe
 
-* **Henrique Costa Cavalcante**
-* **Ariel Andrade Lima**
-* **Carlos Rodrigues Nobre**
-* **Pedro Henrique Pinto Vidal**
-* **Suéli Raquel Tavares Silva**
+- Henrique Costa Cavalcante
+- Ariel Andrade Lima
+- Carlos Rodrigues Nobre
+- Pedro Henrique Pinto Vidal
+- Suéli Raquel Tavares Silva
 
 ## Objetivo
 
-O projeto tem como objetivo simular um ambiente real de desenvolvimento de software, permitindo que a equipe pratique:
-
-* Desenvolvimento colaborativo;
-* Programação Orientada a Objetos;
-* Controle de versões com Git;
-* Gerenciamento de código utilizando GitHub;
-* Desenvolvimento utilizando branches;
-* Pull Requests;
-* Revisão de código;
-* Testes automatizados;
-* Integração e entrega contínua;
-* Organização dos ambientes de desenvolvimento, homologação e produção.
-
-O projeto também busca implementar funcionalidades relacionadas ao PIX, como cadastro de usuários, gerenciamento de contas bancárias, criação e validação de chaves PIX e realização de transações.
+O PacoPix é um projeto acadêmico para praticar desenvolvimento colaborativo e gerenciamento de configuração. A aplicação reúne operações de usuários, contas e transferências Pix em uma aplicação Java com persistência em PostgreSQL.
 
 ## Funcionalidades
 
-Entre as funcionalidades previstas para o sistema estão:
-
 ### Usuários e contas
 
-* Cadastrar usuário;
-* Atualizar dados do usuário;
-* Remover usuário;
-* Criar conta bancária;
-* Atualizar dados da conta;
-* Remover conta bancária.
+- Cadastro, edição de perfil e encerramento de usuário.
+- Criação, edição e encerramento de contas.
+- Definição do limite diário de transferência Pix.
+- Autenticação de usuários e validação por PIN nas operações financeiras.
 
 ### PIX
 
-* Receber valor em conta utilizando PIX;
-* Transferir valores entre contas utilizando PIX;
-* Gerar chave PIX aleatória;
-* Validar chaves PIX;
-* Associar chave PIX a uma conta.
+- Criação e gerenciamento de chaves Pix, incluindo geração de chave aleatória.
+- Transferência entre contas por chave Pix.
+- Aprovação e cancelamento de transações pendentes, além de estorno quando permitido.
+- Bloqueio e desbloqueio de conta associado à análise de transações.
+- Agendamento e cancelamento de transferências.
+- Cadastro de contatos, consulta e filtragem do histórico de transações.
 
-### Transações
+### Notificações e histórico
 
-* Executar transações PIX;
-* Cancelar transações pendentes;
-* Adicionar transações ao histórico;
-* Listar transações;
-* Filtrar transações por data;
-* Consultar saldo da conta.
+- Registro de notificações dentro da aplicação.
+- Envio opcional de notificações por e-mail quando o SMTP estiver configurado.
+- Registro de atividades do usuário.
 
-Outras funcionalidades serão desenvolvidas de acordo com as etapas e entregas definidas para o projeto.
+## Configuração do ambiente local
+
+### Pré-requisitos
+
+- Git.
+- Docker Engine e Docker Compose v2, para executar a stack em contêineres ou somente o banco de dados.
+- Java 21 e Maven, para executar a aplicação diretamente na máquina. O repositório também inclui o Maven Wrapper (`mvnw`).
+
+### Configuração com Docker Compose
+
+1. Clone o repositório e acesse a pasta do projeto:
+
+   ```bash
+   git clone <URL_DO_REPOSITORIO>
+   cd PacoPix
+   ```
+
+2. Crie o arquivo local de variáveis de ambiente:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Revise o `.env`. Defina valores locais para `POSTGRES_DB`, `POSTGRES_USER` e `POSTGRES_PASSWORD`. Para notificações por e-mail, configure `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` e `MAIL_FROM`. Sem essas configurações, as notificações continuam disponíveis dentro da aplicação, mas o envio de e-mail fica desativado.
+
+4. Suba a aplicação, o banco de dados e os serviços de observabilidade:
+
+   ```bash
+   docker compose up --build
+   ```
+
+   Para executar em segundo plano, use `docker compose up --build -d`.
+
+5. Acesse os serviços:
+
+   - Aplicação: <http://localhost:8080>
+   - Prometheus: <http://localhost:9090>
+   - Grafana: <http://localhost:3000>
+
+   O Grafana usa `admin`/`admin` como credenciais locais padrão. Para alterá-las, defina `GRAFANA_ADMIN_USER` e `GRAFANA_ADMIN_PASSWORD` no `.env` antes de iniciar os contêineres.
+
+As migrações do Flyway são aplicadas automaticamente quando a aplicação inicia. O PostgreSQL fica disponível na máquina na porta `5433`; dentro da rede Docker, a aplicação conecta-se ao serviço `postgres` na porta `5432`.
+
+Para acompanhar os logs, execute `docker compose logs -f app`. Para parar os serviços sem remover os dados persistidos, execute `docker compose down`. Os dados do PostgreSQL ficam no volume `postgres_data`.
+
+### Execução da aplicação fora do Docker
+
+O banco de dados pode continuar no Docker enquanto a aplicação roda localmente:
+
+1. Crie e configure o `.env` conforme descrito acima.
+2. Inicie somente o PostgreSQL:
+
+   ```bash
+   docker compose up -d postgres
+   ```
+
+3. Carregue as variáveis e configure a conexão local com a porta publicada pelo Compose:
+
+   ```bash
+   set -a
+   source .env
+   set +a
+   export SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:5433/${POSTGRES_DB}"
+   export SPRING_DATASOURCE_USERNAME="$POSTGRES_USER"
+   export SPRING_DATASOURCE_PASSWORD="$POSTGRES_PASSWORD"
+   ```
+
+4. Inicie a aplicação com Java 21:
+
+   ```bash
+   bash mvnw spring-boot:run
+   ```
+
+   Caso o Maven esteja instalado, também é possível usar `mvn spring-boot:run`.
+
+O arquivo `.env` é local e não deve ser versionado. O repositório o exclui pelo `.gitignore`; mantenha credenciais reais fora dos commits.
 
 ## Observabilidade
 
-A aplicação publica métricas do Micrometer/Prometheus em `http://localhost:8080/actuator/prometheus` e a saúde em `http://localhost:8080/actuator/health`. As requisições HTTP registram histogramas de latência. Logs são emitidos em JSON no console, incluem o campo `correlationId` e mascaram campos sensíveis conhecidos.
+A aplicação disponibiliza os endpoints de saúde e métricas:
 
-Suba a stack completa com `docker compose up --build`. O Prometheus fica disponível em `http://localhost:9090` e coleta métricas a cada 5 segundos; o Grafana fica em `http://localhost:3000` com a fonte de dados Prometheus provisionada. Configure `GRAFANA_ADMIN_USER` e `GRAFANA_ADMIN_PASSWORD` no ambiente para substituir as credenciais locais padrão (`admin`/`admin`).
+- Saúde: <http://localhost:8080/actuator/health>
+- Métricas Prometheus: <http://localhost:8080/actuator/prometheus>
+
+O Prometheus coleta as métricas da aplicação a cada cinco segundos. O Grafana é provisionado com uma fonte de dados Prometheus. Os logs da aplicação são emitidos em JSON no console e configurados para mascarar campos sensíveis conhecidos.
 
 ## Tecnologias utilizadas
 
 ### Java
 
-A linguagem principal utilizada no desenvolvimento do sistema será o **Java**.
-
-Java será utilizado para implementar as regras de negócio e os conceitos de **Programação Orientada a Objetos**, permitindo a criação de classes responsáveis por representar entidades como usuários, contas, chaves PIX e transações.
+Java 21 é a linguagem usada para implementar as regras de negócio e a aplicação.
 
 ### Spring Boot
 
-O **Spring Boot** será utilizado como base para o desenvolvimento da aplicação.
+Spring Boot configura e integra os componentes da aplicação.
 
-Ele facilita a configuração e organização de uma aplicação Java e permite a criação da API responsável por disponibilizar as funcionalidades do sistema.
+### Spring Web MVC e Thymeleaf
 
-### Spring Web MVC
+Spring Web MVC trata as requisições HTTP e os controladores. Thymeleaf renderiza as páginas HTML da aplicação.
 
-O **Spring Web MVC** será utilizado para criar os endpoints da aplicação e permitir a comunicação através do protocolo HTTP.
+### Spring Data JPA e Hibernate
 
-Por meio dele, funcionalidades como cadastro de usuários e criação de contas poderão ser disponibilizadas através de uma API REST.
-
-### Spring Data JPA
-
-O **Spring Data JPA** será utilizado para facilitar o acesso e a persistência dos dados no banco de dados.
-
-Ele permitirá trabalhar com os dados da aplicação utilizando objetos Java, reduzindo a necessidade de escrever consultas SQL manualmente para operações comuns.
+Spring Data JPA e Hibernate fazem o mapeamento entre as entidades Java e as tabelas do banco de dados.
 
 ### PostgreSQL
 
-O **PostgreSQL** será utilizado como sistema gerenciador de banco de dados.
+PostgreSQL armazena usuários, contas, chaves, transações, notificações e demais dados da aplicação.
 
-Ele será responsável por armazenar de forma persistente as informações utilizadas pelo sistema, como usuários, contas, chaves PIX e transações.
+### Flyway
 
-### PostgreSQL Driver
-
-O **PostgreSQL Driver** será utilizado para permitir a comunicação entre a aplicação Java e o banco de dados PostgreSQL.
-
-Ele funciona como uma ponte entre a aplicação e o banco de dados, permitindo que o sistema estabeleça uma conexão com o PostgreSQL e execute operações de persistência.
+Flyway controla a evolução do esquema do banco por meio de migrações versionadas executadas na inicialização.
 
 ### Spring Security
 
-O **Spring Security** será utilizado para implementar mecanismos relacionados à segurança da aplicação, como autenticação e autorização.
+Spring Security gerencia a autenticação e as regras de acesso da aplicação.
 
-Ele permitirá que o sistema controle o acesso aos recursos e funcionalidades da API.
+### Spring Validation
 
-### Validation
+Spring Validation valida dados recebidos pela aplicação.
 
-A dependência de **Validation** será utilizada para validar os dados recebidos pela aplicação.
+### Spring Actuator, Micrometer e Prometheus
 
-Ela permitirá definir regras para os dados de entrada, evitando que informações inválidas sejam processadas pelo sistema.
+Spring Actuator publica endpoints operacionais. Micrometer registra métricas, que são coletadas pelo Prometheus e podem ser consultadas no Grafana.
 
 ### JUnit
 
-O **JUnit** será utilizado para a criação dos testes automatizados da aplicação.
+JUnit e as dependências de teste do Spring Boot são usados nos testes automatizados do projeto.
 
-Os testes terão como objetivo verificar o comportamento das funcionalidades implementadas e ajudar a identificar problemas durante o desenvolvimento.
+Para executar os testes:
+
+```bash
+bash mvnw test
+```
 
 ### Maven
 
-O **Maven** será utilizado para gerenciamento do projeto Java.
+Maven gerencia dependências e tarefas de compilação. O projeto inclui o Maven Wrapper para execução sem uma instalação global do Maven.
 
-Ele será responsável pelo gerenciamento das dependências, configuração do projeto e processo de compilação.
+### Docker
+
+Docker Compose executa a aplicação, o PostgreSQL, o Prometheus e o Grafana em contêineres.
 
 ### Lombok
 
-O **Lombok** será utilizado para reduzir código repetitivo nas classes Java.
+Lombok reduz código repetitivo nas classes Java por meio de anotações.
 
-Por meio de anotações, ele pode gerar automaticamente métodos como getters, setters, construtores e outros elementos comuns das classes.
+### Git e GitHub
 
-### Git
-
-O **Git** será utilizado para o controle de versão do código-fonte.
-
-Cada funcionalidade será desenvolvida em uma branch própria, permitindo que os integrantes trabalhem de forma independente e organizada.
-
-### GitHub
-
-O **GitHub** será utilizado para hospedar o repositório do projeto e realizar o gerenciamento do desenvolvimento colaborativo.
-
-O projeto utilizará **branches, commits e Pull Requests**, permitindo que as alterações sejam revisadas antes de serem integradas à branch principal.
+Git controla as versões do código. GitHub hospeda o repositório e permite colaboração por branches e Pull Requests.
 
 ## Organização do desenvolvimento
 
-As funcionalidades serão desenvolvidas separadamente em branches específicas.
+As alterações devem ser desenvolvidas em branches específicas e integradas após revisão por Pull Request. A branch base definida pelo fluxo do repositório deve ser usada como origem das novas branches.
 
-Exemplo:
+Exemplo de organização:
 
 ```text
-main
-│
+develop
 ├── feature/cadastro-usuario
-├── feature/atualizacao-usuario
-├── feature/remocao-usuario
-├── feature/criacao-conta
-└── feature/chave-pix
+├── feature/gerenciamento-conta
+├── feature/chaves-pix
+└── feature/transferencias
 ```
 
-Após a implementação de uma funcionalidade, será criado um **Pull Request** para que o código possa ser revisado e posteriormente integrado à `main`.
-
-Essa organização permite acompanhar a participação de cada integrante através do histórico de commits e Pull Requests.
+Cada Pull Request deve descrever a alteração e permitir a revisão antes do merge.
 
 ## Padrão de Commits
 
-Para manter o histórico do projeto organizado, os commits devem ser **coesos** e estar relacionados a uma única alteração ou responsabilidade.
-
-### Regras gerais
-
-Um commit deve tratar de um **único tema**.
-
-Deve-se evitar misturar mudanças diferentes no mesmo commit.
-
-Exemplo de commit inadequado:
-
-```text
-corrigindo bug X e adicionando campo Y
-```
-
-O uso de "e" normalmente indica que existem duas responsabilidades diferentes. Nesse caso, as alterações devem ser separadas em dois commits.
-
-### Benefícios de commits coesos
-
-* Melhor controle do histórico de alterações;
-* Melhor visualização durante o code review;
-* Maior facilidade para reverter mudanças;
-* Melhor compreensão das alterações realizadas por cada integrante.
+Cada commit deve tratar de uma alteração coesa. Mudanças com objetivos diferentes devem ser separadas para facilitar a revisão e a manutenção do histórico.
 
 ## Tipos de Commit
 
+Os exemplos abaixo seguem as categorias adotadas pelo projeto:
+
 ### `feat/` — Nova funcionalidade
 
-Utilizado quando uma nova funcionalidade é adicionada ao sistema.
-
-Exemplo:
-
 ```text
-feat/ criando UserService
+feat/ adiciona agendamento de transferência
 ```
 
-### `fix/` — Correção de bug ou falha
-
-Utilizado para corrigir problemas existentes no sistema.
-
-Exemplo:
+### `fix/` — Correção de defeito
 
 ```text
-fix/ correção de erro ao criar um usuário sem foto de perfil
+fix/ corrige validação de chave Pix
 ```
 
-### `style/` — Ajustes visuais ou de formatação
-
-Utilizado para alterações visuais ou de formatação que não modificam as regras de negócio.
-
-Exemplo:
+### `style/` — Formatação ou apresentação
 
 ```text
-style/ alterando a cor de fundo do menu do painel de usuário
+style/ ajusta espaçamento do formulário de cadastro
 ```
 
-### `refactor/` — Refatoração
-
-Utilizado para melhorias internas no código sem alterar seu comportamento.
-
-Exemplo:
+### `refactor/` — Alteração interna sem mudança de comportamento
 
 ```text
-refactor/ refatorando o UserService, melhor separação de responsabilidades entre métodos
+refactor/ separa validações do serviço de usuários
 ```
 
-### `chore/` — Tarefas gerais
-
-Utilizado para tarefas gerais de configuração, manutenção e organização do projeto.
-
-Exemplo:
+### `chore/` — Manutenção e configuração
 
 ```text
-chore/ configurando regras do prettier e eslint
+chore/ atualiza configuração local do projeto
 ```
 
-### `build/` — Build e Deploy
-
-Utilizado para alterações relacionadas ao processo de build ou deploy.
-
-#### Nova funcionalidade no build
+### `build/` — Build e empacotamento
 
 ```text
-build(feat)/ criando arquivo com as configurações de deploy
-```
-
-#### Correção no build
-
-```text
-build(fix)/ corrigindo configuração do build
-```
-
-#### Refatoração do build
-
-```text
-build(refactor)/ melhorando configuração do processo de build
+build/ atualiza configuração da imagem Docker
 ```
 
 ### `docs/` — Documentação
 
-Utilizado para alterações na documentação do projeto.
-
-#### Nova documentação
-
 ```text
-docs(feat)/ adicionando documentação da API
-```
-
-#### Correção da documentação
-
-```text
-docs(fix)/ corrigindo informações da documentação
-```
-
-#### Refatoração da documentação
-
-```text
-docs(refactor)/ reorganizando estrutura da documentação
-```
-
-Exemplo:
-
-```text
-docs(refactor)/ mudando a forma de nomenclatura dos commits
+docs/ atualiza instruções de execução local
 ```
 
 ### `test/` — Testes automatizados
 
-Utilizado para alterações relacionadas aos testes automatizados.
-
-#### Novos testes
-
 ```text
-test(feat)/ criando teste para o UserService
-```
-
-#### Correção de testes
-
-```text
-test(fix)/ corrigindo teste de cadastro de usuário
-```
-
-#### Refatoração de testes
-
-```text
-test(refactor)/ melhorando estrutura dos testes do UserService
+test/ adiciona testes para o serviço de contas
 ```
 
 ### `release/` — Preparação de versão
 
-Utilizado para preparar uma nova versão do projeto para lançamento.
-
-Exemplo:
-
 ```text
-release/ preparando versão 1.4.0
+release/ prepara versão 1.4.0
 ```
 
 ## Exemplos de commits no projeto
 
-Alguns exemplos aplicados diretamente ao projeto PIX:
-
 ```text
-feat/ criando entidade Usuario
-```
-
-```text
-feat/ implementando cadastro de usuario
-```
-
-```text
-feat/ criando UsuarioRepository
-```
-
-```text
-test(feat)/ criando testes para cadastro de usuario
-```
-
-```text
-fix/ corrigindo validação do email do usuario
-```
-
-```text
-refactor/ separando responsabilidades do UsuarioService
-```
-
-```text
-docs(feat)/ documentando endpoints de usuario
-```
-
-```text
-chore/ configurando conexao com PostgreSQL
-```
-
-```text
-build(feat)/ configurando imagem Docker da aplicação
+feat/ implementa cadastro de usuário
+feat/ adiciona gerenciamento de chaves Pix
+fix/ corrige cálculo do limite diário
+refactor/ separa regras de transferência do controlador
+test/ adiciona testes para cadastro de conta
+docs/ documenta configuração do ambiente Docker
+build/ configura serviço Prometheus no Compose
 ```
 
 ## Gerência de Configuração
 
-A gerência do código será realizada utilizando Git e GitHub.
-
-Cada integrante deverá realizar commits regulares durante o desenvolvimento. As funcionalidades serão separadas em branches e posteriormente integradas à `main` através de Pull Requests.
-
-Os Pull Requests serão revisados pelo coordenador da equipe antes do merge, seguindo a proposta da disciplina de realizar revisão de código e acompanhar a participação dos integrantes através do histórico do projeto.
+O código-fonte é versionado com Git e hospedado no GitHub. O desenvolvimento é organizado em branches, commits coesos e Pull Requests. As alterações devem passar por revisão antes de serem integradas à branch base do projeto.
 
 ## Ambientes
 
-O projeto também considera a utilização de diferentes ambientes durante o processo de desenvolvimento:
+- **DEV (desenvolvimento):** execução local ou por Docker Compose para implementar e validar alterações.
+- **HOM (homologação):** ambiente de validação antes da publicação.
+- **PRD (produção):** ambiente destinado à execução da versão publicada.
 
-* **DEV (Development):** ambiente utilizado pelos desenvolvedores para implementação e testes iniciais;
-* **HOM (Homologação):** ambiente destinado à validação das funcionalidades antes da disponibilização em produção;
-* **PRD (Produção):** ambiente final destinado à utilização do sistema.
-
-A organização dos ambientes faz parte dos objetivos da disciplina de Gerência de Configuração.
+As configurações específicas de cada ambiente devem ser fornecidas por variáveis de ambiente. Credenciais não devem ser incluídas no código ou nos arquivos versionados.
 
 ## Estrutura do projeto
-
-A aplicação seguirá uma organização baseada na separação das responsabilidades:
 
 ```text
 src/
 ├── main/
-│   ├── java/
-│   │   └── com/pacopix/
-│   │       ├── controller/
-│   │       ├── service/
-│   │       ├── repository/
-│   │       ├── model/
-│   │       ├── dto/
-│   │       └── exception/
-│   │
+│   ├── java/com/pacopix/pacopix_app/
+│   │   ├── config/       configuração da aplicação e segurança
+│   │   ├── controller/   controladores e rotas HTTP
+│   │   ├── dto/          objetos de entrada e resposta
+│   │   ├── entity/       entidades persistidas
+│   │   ├── enums/        estados e tipos do domínio
+│   │   ├── repository/   acesso a dados
+│   │   ├── scheduler/    tarefas agendadas
+│   │   └── service/      regras de negócio
 │   └── resources/
+│       ├── db/migration/ migrações Flyway
+│       ├── templates/    páginas Thymeleaf
 │       └── application.properties
-│
-└── test/
-    └── java/
+└── test/java/            testes automatizados
 ```
 
-Essa estrutura busca manter o código organizado e facilitar a evolução do sistema durante as diferentes etapas do projeto.
+Arquivos de execução e observabilidade ficam na raiz do repositório, incluindo `Dockerfile`, `docker-compose.yml`, `prometheus.yml` e a pasta `grafana/`.
 
 ## Disciplina
 
-**Universidade Federal do Ceará — Campus Quixadá**
+**Universidade:** Universidade Federal do Ceará — Campus Quixadá
 
 **Disciplina:** Gerência de Configuração
 
-**Projeto:** PIX
+**Projeto:** PacoPix

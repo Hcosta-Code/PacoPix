@@ -5,8 +5,7 @@ public record CreateUserRequest (
         String email,
         String cpf,
         String password,
-        String passwordConfirmation,
-        String phone
+        String passwordConfirmation
 ){
 
 }

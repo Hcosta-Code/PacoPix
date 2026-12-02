@@ -71,7 +71,7 @@ public class PageController {
             return "redirect:/dashboard";
         }
 
-        model.addAttribute("request", new CreateUserRequest("", "", "", "", "", ""));
+        model.addAttribute("request", new CreateUserRequest("", "", "", "", ""));
         return "user/register";
     }
 

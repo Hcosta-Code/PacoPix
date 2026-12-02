@@ -27,9 +27,6 @@ public class User {
     @Column(nullable = false, unique = true, length = 11)
     private String cpf;
 
-    @Column(length = 16)
-    private String phone;
-
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
@@ -37,12 +34,11 @@ public class User {
     @Column(nullable = false, length = 20)
     private UserStatus status = UserStatus.ACTIVE;
 
-    public User(String name, String email, String cpf, String passwordHash, String phone) {
+    public User(String name, String email, String cpf, String passwordHash) {
         this.name = name;
         this.email = email;
         this.cpf = cpf;
         this.passwordHash = passwordHash;
-        this.phone = phone;
     }
 
     public User() {
