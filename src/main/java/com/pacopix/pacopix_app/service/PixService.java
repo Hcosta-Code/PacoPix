@@ -42,6 +42,7 @@ public class PixService {
                       PixKeyRepository pixKeyRepository,
                       PixTransactionRepository pixTransactionRepository,
                       NotificationService notificationService,
+                      NotificationRepository notificationRepository,
                       PasswordEncoder passwordEncoder,
                       ActivityHistoryService activityHistoryService,
                       Counter pixTransfersCounter,

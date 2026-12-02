@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 
 @Service
 public class NotificationService {
+    private static final Logger logger = LoggerFactory.getLogger(NotificationService.class);
     private final NotificationRepository notificationRepository;
     private final ObjectProvider<JavaMailSender> mailSenderProvider;
     @Value("${pacopix.notifications.email.from:}")
