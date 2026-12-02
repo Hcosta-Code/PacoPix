@@ -9,70 +9,98 @@
 </head>
 
 <body>
-<main class="page-container">
-    <header class="page-header">
-        <h1>PacoPix</h1>
-        <p>Olá, seja bem-vindo.</p>
+<div class="page-container">
+    <div th:replace="~{fragments/navigation :: mainNav}"></div>
+
+    <header class="dashboard-heading">
+        <div>
+            <span class="eyebrow">ÁREA DO CLIENTE</span>
+            <h1>Olá, seja bem-vindo.</h1>
+            <p>Sua vida financeira, em um só lugar.</p>
+        </div>
+        <div class="dashboard-account-actions">
+            <form method="post" th:action="@{/logout}">
+                <button type="submit" class="button button-quiet">Sair</button>
+            </form>
+        </div>
     </header>
 
-    <div class="form-actions">
-        <a href="/profile/edit" class="button button-secondary">Editar perfil</a>
-        <form method="post" th:action="@{/logout}">
-            <button type="submit" class="button button-secondary">Sair</button>
-        </form>
-    </div>
-
-    <section th:if="${#lists.isEmpty(accounts)}" class="card mt-3">
-        <div class="empty-state">
-            <h2>Você ainda não possui uma conta.</h2>
-            <p>Crie uma conta para começar a usar o PacoPix.</p>
-            <a href="/create-account" class="button button-primary mt-2">Criar conta</a>
-        </div>
-    </section>
-
-    <section th:if="${not #lists.isEmpty(accounts)}" class="card mt-3">
-        <div class="card-header">
-            <h2>Minha conta</h2>
-        </div>
-
-        <div class="card-body">
-            <form method="get" action="/dashboard" class="form-group">
-                <label for="account">Conta</label>
-                <select id="account" name="accountId" class="form-control" onchange="this.form.submit()">
-                    <option th:each="account : ${accounts}"
-                            th:value="${account.id}"
-                            th:text="${account.accountNumber}"
-                            th:selected="${account.id == selectedAccount.id}">
-                    </option>
-                </select>
-            </form>
-
-            <div th:if="${selectedAccount != null}">
-                <div class="account-info">
-                    <div>
-                        <span class="account-info-label">Número da conta</span>
-                        <strong class="account-info-value" th:text="${selectedAccount.accountNumber}"></strong>
-                    </div>
-                    <span class="badge badge-neutral" th:text="${selectedAccount.status}"></span>
-                </div>
-
-                <div class="list mt-2">
-                    <div class="list-item">
-                        <span class="list-item-title">Saldo</span>
-                        <strong class="text-primary" th:text="'R$ ' + ${selectedAccount.balance}"></strong>
-                    </div>
-                </div>
-
-                <nav class="form-actions mt-2" aria-label="Ações da conta">
-                    <a th:href="@{/pix(accountId=${selectedAccount.id})}" class="button button-primary">PIX</a>
-                    <a th:href="@{/pix/transaction/list(accountId=${selectedAccount.id})}" class="button button-secondary">Transações</a>
-                    <a th:href="@{/pix/report(accountId=${selectedAccount.id})}" class="button button-secondary">Relatório</a>
-                    <a href="/accounts" class="button button-secondary">Contas</a>
-                    <a href="/activity-history" class="button button-secondary">Histórico de atividades</a>
-                </nav>
+    <main th:if="${#lists.isEmpty(accounts)}">
+        <section class="card mt-3">
+            <div class="empty-state">
+                <h2>Você ainda não possui uma conta.</h2>
+                <p>Crie uma conta para começar a usar o PacoPix.</p>
+                <a href="/create-account" class="button button-primary mt-2">Criar conta</a>
             </div>
-        </div>
-    </section>
-</main>
+        </section>
+    </main>
+
+    <main th:if="${not #lists.isEmpty(accounts)}" class="dashboard-layout">
+        <section class="balance-panel" aria-labelledby="balance-title">
+            <div class="balance-panel-top">
+                <div>
+                    <span class="balance-kicker">SALDO DISPONÍVEL</span>
+                    <h2 id="balance-title" th:text="'R$ ' + ${selectedAccount.balance}">R$ 0,00</h2>
+                </div>
+                <span class="balance-symbol" aria-hidden="true">P</span>
+            </div>
+            <div class="balance-panel-bottom">
+                <span>Conta <strong th:text="${selectedAccount.accountNumber}">0000</strong></span>
+                <span class="balance-status">
+                    <i aria-hidden="true"></i>
+                    <span th:text="${selectedAccount.status}">ATIVA</span>
+                </span>
+            </div>
+        </section>
+
+        <section class="quick-actions" aria-label="Atalhos da conta">
+            <a class="quick-action" th:href="@{/pix(accountId=${selectedAccount.id})}">
+                <span class="quick-action-icon" aria-hidden="true">↗</span>
+                <span>Área Pix</span>
+            </a>
+            <a class="quick-action" th:href="@{/pix/transaction/list(accountId=${selectedAccount.id})}">
+                <span class="quick-action-icon" aria-hidden="true">≡</span>
+                <span>Extrato</span>
+            </a>
+            <a class="quick-action" th:href="@{/pix/report(accountId=${selectedAccount.id})}">
+                <span class="quick-action-icon" aria-hidden="true">▤</span>
+                <span>Relatórios</span>
+            </a>
+            <a class="quick-action" href="/accounts">
+                <span class="quick-action-icon" aria-hidden="true">▣</span>
+                <span>Minhas contas</span>
+            </a>
+            <a class="quick-action" href="/activity-history">
+                <span class="quick-action-icon" aria-hidden="true">◷</span>
+                <span>Histórico de atividades</span>
+            </a>
+        </section>
+
+        <section class="card dashboard-account-card">
+            <div class="card-header dashboard-card-heading">
+                <div>
+                    <span class="eyebrow">VISÃO GERAL</span>
+                    <h2>Minha conta</h2>
+                </div>
+                <form method="get" action="/dashboard" class="account-picker">
+                    <label for="account">Conta</label>
+                    <select id="account" name="accountId" class="form-control" onchange="this.form.submit()">
+                        <option th:each="account : ${accounts}"
+                                th:value="${account.id}"
+                                th:text="${account.accountNumber}"
+                                th:selected="${account.id == selectedAccount.id}"></option>
+                    </select>
+                </form>
+            </div>
+            <div class="card-body account-overview">
+                <div>
+                    <span class="account-info-label">Número da conta</span>
+                    <strong class="account-info-value" th:text="${selectedAccount.accountNumber}"></strong>
+                </div>
+                <span class="badge badge-neutral" th:text="${selectedAccount.status}"></span>
+            </div>
+        </section>
+    </main>
+</div>
 </body>
 </html>
