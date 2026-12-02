@@ -185,7 +185,6 @@
                                 <button type="button"
                                         class="button button-success button-small"
                                         th:disabled="${account.status.name() == 'BLOCKED'}"
-                                        th:style="${account.status.name() == 'BLOCKED'} ? 'opacity: 0.5; cursor: not-allowed; background-color: #6c757d; border-color: #6c757d;' : ''"
                                         th:onclick="${account.status.name() == 'ACTIVE'} ? 'openPinModal(' + ${transaction.id} + ')' : ''">
                                     Aprovar
                                 </button>

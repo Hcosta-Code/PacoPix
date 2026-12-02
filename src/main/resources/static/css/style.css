@@ -221,6 +221,31 @@ textarea:focus-visible {
     border-color: #c98f89;
 }
 
+.button-success {
+    background: #008f55;
+    color: #ffffff;
+}
+
+.button-success:hover {
+    background: #007b49;
+}
+
+.button-warning {
+    background: #fff8e8;
+    border-color: #e4d2a8;
+    color: #765c1d;
+}
+
+.button-warning:hover {
+    background: #fdf0d1;
+    border-color: #d7bd80;
+}
+
+.button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
 .button-small {
     min-height: 32px;
     padding: 6px 11px;
