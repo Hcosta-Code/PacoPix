@@ -16,7 +16,6 @@ import java.time.LocalDateTime;
 
 @Service
 public class NotificationService {
-    private static final Logger logger = LoggerFactory.getLogger(NotificationService.class);
     private final NotificationRepository notificationRepository;
     private final ObjectProvider<JavaMailSender> mailSenderProvider;
     @Value("${pacopix.notifications.email.from:}")
@@ -34,10 +33,6 @@ public class NotificationService {
 
         criarNotificacao(transaction.getDestinationAccount(),
                 "Você recebeu R$ " + transaction.getAmount() + " via Pix.");
-    }
-
-    public void notificarConta(Account account, String message) {
-        criarNotificacao(account, message);
     }
 
     private void criarNotificacao(Account account, String message) {
