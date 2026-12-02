@@ -3,12 +3,14 @@ package com.pacopix.pacopix_app.service;
 import com.pacopix.pacopix_app.entity.Account;
 import com.pacopix.pacopix_app.entity.PixKey;
 import com.pacopix.pacopix_app.entity.PixTransaction;
+import com.pacopix.pacopix_app.entity.User;
 import com.pacopix.pacopix_app.enums.AccountStatus;
 import com.pacopix.pacopix_app.enums.TransactionStatus;
 import com.pacopix.pacopix_app.repository.AccountRepository;
 import com.pacopix.pacopix_app.repository.NotificationRepository;
 import com.pacopix.pacopix_app.repository.PixKeyRepository;
 import com.pacopix.pacopix_app.repository.PixTransactionRepository;
+import io.micrometer.core.instrument.Counter;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -27,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -51,6 +54,12 @@ class PixServiceTest {
 
     @Mock
     private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private ActivityHistoryService activityHistoryService;
+
+    @Mock
+    private Counter pixTransfersCounter;
 
     @InjectMocks
     private PixService pixService;
@@ -202,6 +211,14 @@ class PixServiceTest {
         destinationAccount.setStatus(AccountStatus.ACTIVE);
         destinationAccount.setBalance(new BigDecimal("100.00"));
 
+        User sourceUser = new User();
+        sourceUser.setEmail("origem@example.com");
+        sourceAccount.setUser(sourceUser);
+
+        User destinationUser = new User();
+        destinationUser.setEmail("destino@example.com");
+        destinationAccount.setUser(destinationUser);
+
         PixKey pixKey = new PixKey();
         pixKey.setKey(destKey);
         pixKey.setAccount(destinationAccount);
@@ -223,6 +240,7 @@ class PixServiceTest {
         verify(pixTransactionRepository).save(any(PixTransaction.class));
         verify(accountRepository).save(sourceAccount);
         verify(notificationService).notificarUsuarioTransacao(transaction);
+        verify(pixTransfersCounter).increment();
     }
 
     @Test
@@ -240,6 +258,14 @@ class PixServiceTest {
         destinationAccount.setId(2L);
         destinationAccount.setStatus(AccountStatus.ACTIVE);
         destinationAccount.setBalance(new BigDecimal("50.00"));
+
+        User sourceUser = new User();
+        sourceUser.setEmail("origem@example.com");
+        sourceAccount.setUser(sourceUser);
+
+        User destinationUser = new User();
+        destinationUser.setEmail("destino@example.com");
+        destinationAccount.setUser(destinationUser);
 
         PixKey pixKey = new PixKey();
         pixKey.setKey(destKey);
@@ -260,6 +286,7 @@ class PixServiceTest {
         assertEquals(new BigDecimal("80.00"), destinationAccount.getBalance());
 
         verify(pixTransactionRepository).save(any(PixTransaction.class));
+        verify(pixTransfersCounter).increment();
     }
 
     @Test
@@ -298,5 +325,6 @@ class PixServiceTest {
         assertEquals(TransactionStatus.PENDING, transaction.getStatus());
         verify(notificationRepository).save(any());
         verify(pixTransactionRepository).save(any(PixTransaction.class));
+        verify(pixTransfersCounter, never()).increment();
     }
 }

@@ -144,10 +144,29 @@
                     class="button button-secondary">
                 Contas
             </a>
+            <a class="quick-action" href="/activity-history">
+                <span class="quick-action-icon" aria-hidden="true">≡</span>
+                <span>Histórico de atividades</span>
+            </a>
+        </section>
 
-        </div>
-
-    </div>
+        <section class="card dashboard-account-card">
+            <div class="card-header dashboard-card-heading">
+                <div><span class="eyebrow">VISÃO GERAL</span><h2>Minha conta</h2></div>
+                <form method="get" action="/dashboard" class="account-picker">
+                    <label for="account">Conta</label>
+                    <select id="account" name="accountId" class="form-control" onchange="this.form.submit()">
+                        <option th:each="account : ${accounts}" th:value="${account.id}"
+                                th:text="${account.accountNumber}" th:selected="${account.id == selectedAccount.id}"></option>
+                    </select>
+                </form>
+            </div>
+            <div class="card-body account-overview">
+                <div><span class="account-info-label">Número da conta</span><strong class="account-info-value" th:text="${selectedAccount.accountNumber}"></strong></div>
+                <span class="badge badge-neutral" th:text="${selectedAccount.status}"></span>
+            </div>
+        </section>
+    </main>
 
     <div th:if="${#lists.isEmpty(accounts)}"
          class="card mt-3">
@@ -161,27 +180,6 @@
                     class="button button-primary mt-2">
                 Criar conta
             </a>
-
-        </div>
-
-    </div>
-
-    <div class="card mt-3">
-
-        <div class="card-body">
-
-            <form
-                    method="post"
-                    th:action="@{/profile/close}"
-                    onsubmit="return confirm('Tem certeza que deseja excluir seu usuário? Todas as suas contas serão fechadas e suas chaves Pix serão excluídas. As transações serão preservadas.');">
-
-                <button
-                        type="submit"
-                        class="button button-danger">
-                    Excluir usuário
-                </button>
-
-            </form>
 
         </div>
 

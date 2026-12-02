@@ -1,0 +1,32 @@
+<configuration>
+    <springProperty scope="context" name="applicationName" source="spring.application.name" defaultValue="pacopix-app"/>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <customFields>{"application":"${applicationName}"}</customFields>
+            <jsonGeneratorDecorator class="net.logstash.logback.mask.MaskingJsonGeneratorDecorator">
+                <defaultMask>****</defaultMask>
+                <path>cpf</path>
+                <path>user.cpf</path>
+                <path>password</path>
+                <path>user.password</path>
+                <path>senha</path>
+                <path>token</path>
+                <path>access_token</path>
+                <path>refresh_token</path>
+                <path>authorization</path>
+                <path>secret</path>
+                <path>apiKey</path>
+                <path>api_key</path>
+                <path>pixKey</path>
+                <path>pix_key</path>
+                <path>chavePix</path>
+                <path>chave_pix</path>
+            </jsonGeneratorDecorator>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

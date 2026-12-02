@@ -7,6 +7,7 @@ import com.pacopix.pacopix_app.repository.PixKeyRepository;
 import com.pacopix.pacopix_app.service.AccountService;
 import com.pacopix.pacopix_app.service.ContactService;
 import com.pacopix.pacopix_app.service.UserService;
+import com.pacopix.pacopix_app.dto.user.CreateUserRequest;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -61,7 +62,7 @@ public class PageController {
     }
 
     @GetMapping("/register")
-    public String register(Authentication authentication) {
+    public String register(Authentication authentication, Model model) {
 
         if (authentication != null
                 && authentication.isAuthenticated()
@@ -70,6 +71,7 @@ public class PageController {
             return "redirect:/dashboard";
         }
 
+        model.addAttribute("request", new CreateUserRequest("", "", "", "", ""));
         return "user/register";
     }
 

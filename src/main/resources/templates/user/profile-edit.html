@@ -55,28 +55,6 @@
                             required>
                 </div>
 
-                <div class="form-group">
-                    <label for="phone">Telefone para SMS:</label>
-                    <input type="tel" id="phone" name="phone" class="form-control"
-                           th:value="${user.phone()}" placeholder="+5511999999999"
-                           pattern="\+[1-9][0-9]{7,14}">
-                </div>
-
-                <div class="form-group">
-                    <label for="password">Nova senha:</label>
-
-                    <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            class="form-control"
-                            placeholder="Digite uma nova senha">
-
-                    <small>
-                        Deixe em branco caso não queira alterar sua senha.
-                    </small>
-                </div>
-
                 <div class="form-actions">
 
                     <button
@@ -93,6 +71,16 @@
 
                 </div>
 
+            </form>
+
+            <form
+                    class="mt-2"
+                    method="post"
+                    th:action="@{/profile/close}"
+                    onsubmit="return confirm('Tem certeza que deseja excluir seu usuário? Todas as suas contas serão fechadas e suas chaves Pix serão excluídas. As transações serão preservadas.');">
+                <button type="submit" class="button button-danger">
+                    Excluir usuário
+                </button>
             </form>
 
         </div>
